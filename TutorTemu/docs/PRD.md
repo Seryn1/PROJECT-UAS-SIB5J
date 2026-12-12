@@ -1,0 +1,113 @@
+# PRD TutorTemu — MVP UAS Semester 5
+
+## Tujuan dan batas waktu
+
+TutorTemu membantu siswa menemukan tutor dan mengajukan sesi belajar. Targetnya aplikasi Next.js yang dapat didemokan dalam satu minggu. Prioritasnya alur booking dari akun sampai sesi selesai; bukan marketplace lengkap.
+
+## Pengguna
+
+- **Siswa**: mendaftar, masuk, mencari tutor, meminta sesi, membatalkan permintaan yang masih menunggu, dan melihat riwayat.
+- **Tutor**: mendaftar, mengelola profil/mata pelajaran/jadwal, menerima atau menolak permintaan, dan menandai sesi diterima sebagai selesai setelah waktunya lewat.
+- **Admin**: masuk melalui portal khusus, memantau seluruh akun dan booking, serta mengaktifkan/menonaktifkan akun non-admin.
+
+## Batas modul dan tanggung jawab
+
+| Modul | Memiliki tanggung jawab | Tidak mengerjakan | Keluaran/aturan penting |
+|---|---|---|---|
+| Identity & Access | Registrasi, login/logout, hash kata sandi, sesi, pemeriksaan peran | Profil tutor, keputusan booking | Peran tepercaya dari database; halaman dan aksi server memeriksa sesi |
+| Tutor Profile & Subjects | Bio, tarif, durasi, status aktif, hubungan tutor–mata pelajaran | Slot waktu dan booking | Tarif positif; hanya pemilik profil yang dapat mengubahnya |
+| Availability | Tambah/nonaktifkan slot tutor | Menerima permintaan booking | Slot masa depan, akhir > mulai, tidak overlap dengan slot aktif milik tutor |
+| Tutor Discovery | Daftar, pencarian nama/mata pelajaran, detail publik tutor aktif | Mengubah data tutor | Hanya profil aktif; halaman kosong bila tak ada hasil |
+| Booking | Membuat, membatalkan, menerima, menolak, menyelesaikan booking | Mengelola profil atau mengirim notifikasi eksternal | Validasi otorisasi, status, jadwal, bentrok; snapshot tarif; transisi status eksplisit |
+| Student/Tutor Dashboard | Ringkasan data milik pengguna dan form aksi sesuai peran | Menjadi sumber aturan bisnis | Query selalu dibatasi identitas dari sesi; aksi divalidasi ulang server-side |
+
+**Batas fitur:** tidak ada pembayaran, chat, video call, notifikasi email/WhatsApp, unggah foto, atau pemesanan diri sendiri. Admin, wishlist, rating per subject, serta notifikasi in-app termasuk MVP hasil perluasan.
+
+## Alur bisnis yang wajib didemokan
+
+1. Pengguna mendaftar sebagai siswa atau tutor lalu masuk ke dashboard sesuai peran.
+2. Tutor melengkapi profil, memilih mata pelajaran, dan menambahkan slot yang akan datang.
+3. Siswa mencari tutor aktif, membuka detail, memilih mata pelajaran dan slot, lalu mengirim permintaan.
+4. Server memvalidasi slot dan menyimpan booking berstatus `PENDING` dengan `price_at_booking`.
+5. Tutor pemilik booking menerima (`ACCEPTED`) atau menolak (`REJECTED`). Hanya booking diterima yang mengunci slot terhadap booking aktif lain.
+6. Siswa dapat membatalkan hanya booking `PENDING` (`CANCELLED`).
+7. Tutor pemilik menandai booking `ACCEPTED` sebagai `COMPLETED` setelah waktu sesi selesai.
+
+## Status dan aturan transisi
+
+| Status | Transisi yang sah | Pelaku |
+|---|---|---|
+| `PENDING` | `ACCEPTED`, `REJECTED` | Tutor pemilik |
+| `PENDING` | `CANCELLED` | Siswa pemilik |
+| `ACCEPTED` | `COMPLETED` | Tutor pemilik, hanya setelah `ends_at` |
+| `REJECTED`, `CANCELLED`, `COMPLETED` | Tidak ada | — |
+
+Slot dengan booking `PENDING` atau `ACCEPTED` tidak dapat diminta ulang. Penolakan/pembatalan melepas slot. Pemeriksaan ketersediaan dan insert dilakukan dalam transaksi database; unique partial index menjadi perlindungan tambahan terhadap double booking.
+
+## Data dan persistensi
+
+SQLite lokal: `users`, `tutor_profiles`, `subjects`, `tutor_subjects`, `availability_slots`, `bookings`. Foreign key aktif. Kata sandi disimpan sebagai hash scrypt, bukan teks biasa. Tarif booking disalin saat permintaan dibuat. Waktu disimpan sebagai ISO-8601 UTC. Data demo dibuat lewat seed idempoten dan hanya akun demo yang diketahui dokumentasinya.
+
+Rating per mata pelajaran termasuk dalam perluasan MVP: satu ulasan 1–5 per booking COMPLETED.
+
+## Halaman MVP
+
+- `/` katalog dan pencarian tutor; `/tutors/[id]` detail dan slot.
+- `/register`, `/login`.
+- `/student` riwayat siswa dan pembatalan permintaan menunggu.
+- `/tutor` permintaan tutor dan keputusan/penyelesaian.
+- `/tutor/profile`, `/tutor/schedule` pengelolaan profil dan slot.
+
+Setiap form menampilkan validasi yang bisa dipahami. Halaman katalog memiliki kondisi kosong; data dashboard dibatasi pemilik.
+
+## Kriteria penerimaan MVP
+
+1. Registrasi valid membuat akun; email unik, konfirmasi sandi, dan login salah ditangani tanpa membocorkan keberadaan email.
+2. Logout menghapus sesi; halaman/action terlindungi menolak sesi kosong atau peran salah.
+3. Tutor dapat mengelola hanya profil dan slot miliknya; input tarif/waktu tidak valid ditolak server.
+4. Siswa dapat mencari tutor aktif dan membuat booking pada slot serta subject yang benar. Harga booking tidak berubah ketika harga profil berubah.
+5. Dua booking aktif tidak menggunakan slot yang sama; slot invalid/terlewat/bentrok ditolak.
+6. Aksi booking memeriksa pemilik, status saat ini, peran, dan waktu sesi di server.
+7. Data tetap ada setelah server dimulai ulang; skema dan seed dapat dijalankan lewat perintah CMD yang didokumentasikan.
+
+## Rencana satu minggu
+
+| Hari | Hasil terukur |
+|---|---|
+| 1 | PRD, BPMN, model kelas, ERD, scaffold dan database |
+| 2 | Registrasi, login/logout, role dan akun demo |
+| 3 | Profil tutor, subject, slot, validasi kepemilikan |
+| 4 | Katalog, pencarian dan detail tutor |
+| 5 | Booking, riwayat, keputusan dan transisi status |
+| 6 | Uji aturan akses/konflik, UX error/loading, perbaikan |
+| 7 | Uji demo ujung-ke-ujung, README dan latihan skenario demo |
+
+## Di luar definisi selesai
+
+Pembayaran, chat/video real-time, notifikasi email/WhatsApp, deployment produksi, moderation, unggah foto, dan kalender berulang.
+
+## Perubahan ruang lingkup: Orang Tua (berlaku untuk seluruh bagian di atas)
+
+Orang tua adalah role MVP ketiga, PARENT, bukan fitur opsional. Orang tua membuat akun, memasukkan kode undangan yang dibuat siswa, lalu dapat melihat hanya siswa tertaut. Satu siswa boleh terhubung ke satu orang tua; satu orang tua dapat mengawasi lebih dari satu siswa. Kode berlaku 24 jam, disimpan sebagai hash, sekali pakai, dan tidak mengungkap identitas anak sebelum berhasil ditebus. Kode ditampilkan langsung di dashboard siswa, tidak dimasukkan ke URL.
+
+Setiap siswa wajib menautkan akun orang tua sebelum dapat membuat booking. Semua booking awal menunggu persetujuan wali dan tidak dapat dilihat sebagai permintaan aktif oleh tutor sebelum disetujui. Persetujuan disimpan terpisah dari status booking agar daftar status inti tetap konsisten. Penolakan wali membatalkan booking dan melepas slot. Orang tua dapat meminta jadwal baru, yang membatalkan permintaan lama dan meminta siswa memilih slot baru. Orang tua tidak mengubah tutor, tarif, atau keputusan sesi.
+
+Tambahan kriteria penerimaan: kode tautan valid menautkan akun; kode salah/kedaluwarsa/terpakai ditolak; orang tua hanya membaca siswa tertaut; tutor tidak melihat booking sebelum wali menyetujui; wali dapat menyetujui atau menolak tepat satu kali; semua pemeriksaan dilakukan server-side. Parent dashboard dan jalur tautkan/persetujuan termasuk demo inti.
+
+## Perluasan MVP: pencarian, profil, pendampingan, dan admin
+
+Perluasan berikut berada dalam lingkup implementasi versi ini. Semua siswa wajib menautkan orang tua sebelum booking; aturan NOT_REQUIRED hanya data kompatibilitas lama dan bukan jalur baru. Pembayaran, chat langsung, video call, unggah foto, dan integrasi notifikasi eksternal tetap dikecualikan.
+
+| Area | Ruang lingkup dan batas tanggung jawab |
+|---|---|
+| Portal per role | Halaman masuk terpisah untuk siswa, tutor, orang tua, admin. Role divalidasi terhadap akun database; admin tidak bisa mendaftar sendiri. |
+| Admin pusat | Satu dashboard admin melihat semua akun/role, jumlah booking dan relasi anak; dapat mengaktifkan/menonaktifkan akun non-admin. Semua pendaftaran dan booking otomatis tercatat melalui tabel bersama. |
+| Pencarian | Dual-range harga per jam, mata pelajaran, area kota/kecamatan, hari kerja/akhir pekan, dan pagi/siang/sore. Harga per sesi dinormalisasi dengan durasi. Filter lokasi adalah pencocokan teks area, bukan jarak GPS. |
+| Profil tutor | Bio, pendidikan/lulusan, pengalaman tahun dan riwayat kerja, prestasi, skill, sertifikat opsional, gaya mengajar, tarif, durasi, area mengajar, nomor WhatsApp, mata pelajaran. Alamat rumah lengkap tutor tidak ditampilkan. |
+| Area siswa | Siswa menyimpan kota, kecamatan, dan alamat untuk dirinya sendiri. Pencarian memakai kota/kecamatan; alamat rinci tidak ditampilkan ke tutor/publik. |
+| Wishlist dan rating | Siswa menyimpan/menghapus tutor; orang tua tertaut dapat membandingkan wishlist. Siswa memberi satu rating 1–5 per booking selesai; ringkasan rating dihitung per mata pelajaran tutor. |
+| Reschedule orang tua | Orang tua dapat menyetujui, menolak, atau meminta jadwal baru. Permintaan jadwal baru membatalkan booking lama, melepas slot, memberi pemberitahuan in-app kepada siswa, dan meminta siswa mengajukan slot lain. |
+| Keamanan sesi offline | Tutor menentukan mode slot offline/online. Pada offline, booking diterima membuat PIN 4 digit yang hanya terlihat oleh siswa pada waktu sesi. Tutor memasukkan PIN untuk check-in; sesi tampil “Sedang mengajar”; check-out menandai selesai. |
+| Pemberitahuan sesi | Persetujuan wali, check-in, dan check-out ditampilkan sebagai pemberitahuan in-app. Tidak ada pengiriman WhatsApp/email eksternal. |
+
+Status booking tetap lima status inti. Status mengajar diturunkan dari waktu check-in/check-out agar alur status booking tetap sederhana. Booking dengan guardian_status WAITING tetap tampak di dashboard tutor sebagai menunggu persetujuan, tetapi tombol terima/tolak tidak tersedia. Jika siswa belum menautkan orang tua, server menolak pembuatan booking dan menampilkan instruksi tautan. Booking baru membuat notifikasi in-app pada dashboard orang tua; permintaan WAITING yang belum memiliki baris notifikasi tetap ditampilkan sebagai fallback. Tutor hanya dapat check-in di antara waktu mulai dan akhir slot. PIN offline 4 digit hanya tampil kepada siswa pada rentang waktu sesi; sesi online tidak menggunakan PIN. Check-out menyelesaikan booking dan mencatat notifikasi in-app kepada orang tua tertaut.
