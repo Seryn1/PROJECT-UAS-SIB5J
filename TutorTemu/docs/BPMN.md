@@ -1,6 +1,6 @@
 # BPMN TutorTemu — proses booking sesi
 
-Diagram swimlane berikut memisahkan peserta, aplikasi, dan database. Task, event, serta gateway XOR menunjukkan jalur berhasil dan gagal.
+Diagram swimlane berikut memisahkan peserta, aplikasi, dan database. Task, event, serta gateway XOR menunjukkan jalur berhasil dan gagal. File BPMN 2.0 yang bisa diimpor dan diedit di BPMN.io/Camunda tersedia di `docs/TutorTemu-Booking.bpmn`.
 
 ## Permintaan sampai sesi selesai
 
@@ -37,7 +37,6 @@ flowchart LR
     A11[Set CANCELLED; slot lepas]
     A12{Tutor pemilik, ACCEPTED, sesi berakhir?}
     A13[Set COMPLETED]
-    A14{guardian_status WAITING?}
     A15[Set guardian_status APPROVED]
     A16[Set guardian_status DECLINED dan booking CANCELLED]
     A17{Siswa sudah menautkan orang tua?}
@@ -57,9 +56,7 @@ flowchart LR
   A3 -->|Tidak| A6
   A3 -->|Ya| A4
   A4 -->|Tidak| A6
-  A4 -->|Ya| A5 --> D3 --> A14
-  A14 -->|Tidak| T1
-  A14 -->|Ya| P1 --> P2
+  A4 -->|Ya| A5 --> D3 --> P1 --> P2
   P2 -->|Ya| A15 --> D3 --> T1
   P2 -->|Tidak| A16 --> D3 --> S6
   A6 --> S5
@@ -137,49 +134,44 @@ flowchart LR
 
 Kode tautan berlaku 24 jam dan sekali pakai. Satu siswa hanya tertaut ke satu orang tua; satu orang tua dapat mengawasi banyak siswa. Persetujuan wali adalah gerbang terpisah dari status booking: status tetap PENDING sampai tutor menerima atau menolak.
 
-## Persetujuan, penjadwalan ulang, dan handshake sesi offline
+## Persetujuan, koordinasi WhatsApp, dan penyelesaian
 
 ~~~mermaid
 flowchart LR
   subgraph Siswa[Pool: Siswa]
     S1[Buat permintaan sesi]
-    S2[Lihat PIN 4 digit saat jadwal dimulai]
-    S3[Beri rating 1–5 setelah COMPLETED]
-    S4[Pilih slot baru jika wali meminta reschedule]
+    S2[Koordinasikan waktu/lokasi dengan tutor melalui WhatsApp]
+    S3[Pilih slot baru jika wali meminta reschedule]
+    S4[Tautkan akun orang tua dengan kode undangan]
   end
   subgraph Wali[Pool: Orang tua tertaut]
     P1[Terima notifikasi in-app permintaan anak]
     P2{Keputusan wali}
-    P3[Bandingkan wishlist tutor anak]
-    P4[Terima notifikasi mulai / selesai sesi]
   end
   subgraph Tutor[Pool: Tutor pemilik booking]
     T1[Terima atau tolak setelah persetujuan wali]
-    T2[Masukkan PIN untuk les offline]
-    T3[Check-out setelah sesi berakhir]
+    T2[Koordinasikan pertemuan dengan siswa melalui WhatsApp]
+    T3[Tandai sesi selesai setelah waktu slot berakhir]
   end
   subgraph App[Pool: TutorTemu]
-    A1{Ada wali tertaut?}
-    A2[Set WAITING; tampilkan notifikasi wali]
+    A1{Siswa sudah menautkan orang tua?}
+    A2[Simpan PENDING dan beri notifikasi wali]
     A3[Setujui; guardian_status APPROVED]
     A4[Tolak; CANCELLED dan lepaskan slot]
-    A5[Reschedule: CANCELLED, tandai perlu slot baru, lepaskan slot]
-    A6[Validasi PIN dan set checked_in_at]
-    A7[Set status tampilan SEDANG MENGAJAR]
-    A8[Set COMPLETED dan checked_out_at]
-    A9[Simpan notifikasi in-app parent]
-    A10[Simpan review terikat ke booking dan subject]
+    A5[Reschedule; CANCELLED dan lepaskan slot]
+    A6[Simpan ACCEPTED dan tampilkan kontak WhatsApp terkait]
+    A7[Simpan REJECTED dan lepaskan slot]
+    A8[Simpan COMPLETED dan beri notifikasi in-app]
   end
   S1 --> A1
-  A1 -->|Ya| A2 --> P1 --> P2
-  A1 -->|Tidak| T1
+  A1 -->|Belum| S4
+  A1 -->|Sudah| A2 --> P1 --> P2
   P2 -->|Setujui| A3 --> T1
   P2 -->|Tolak| A4
-  P2 -->|Jadwalkan ulang| A5 --> S4
-  T1 -->|Terima offline| S2
-  S2 --> T2 --> A6 --> A7 --> A9 --> P4
-  T1 -->|Terima online| A7
-  A7 --> T3 --> A8 --> A9 --> P4 --> S3 --> A10
+  P2 -->|Jadwalkan ulang| A5 --> S3
+  T1 -->|Tolak| A7
+  T1 -->|Terima| A6 --> T2 --> S2
+  S2 --> T3 --> A8
 ~~~
 
 ## Pengelolaan akun oleh admin

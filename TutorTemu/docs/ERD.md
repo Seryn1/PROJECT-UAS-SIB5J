@@ -40,6 +40,7 @@ erDiagram
     TEXT city
     TEXT area
     TEXT address
+    TEXT whatsapp
   }
   SUBJECTS {
     TEXT id PK
@@ -69,9 +70,6 @@ erDiagram
     TEXT note
     TEXT status
     TEXT guardian_status
-    TEXT session_pin
-    TEXT checked_in_at
-    TEXT checked_out_at
     INTEGER reschedule_requested
     TEXT created_at
     TEXT updated_at
@@ -85,21 +83,6 @@ erDiagram
     TEXT student_id PK_FK
     TEXT code_hash UK
     TEXT expires_at
-  }
-  TUTOR_WISHLIST {
-    TEXT student_id PK_FK
-    TEXT tutor_id PK_FK
-    TEXT created_at
-  }
-  REVIEWS {
-    TEXT id PK
-    TEXT booking_id UK_FK
-    TEXT student_id FK
-    TEXT tutor_id FK
-    TEXT subject_id FK
-    INTEGER rating
-    TEXT comment
-    TEXT created_at
   }
   NOTIFICATIONS {
     TEXT id PK
@@ -124,11 +107,6 @@ erDiagram
   USERS ||--o{ GUARDIAN_LINKS : parent
   USERS ||--o| GUARDIAN_LINKS : student
   USERS ||--o| GUARDIAN_CODES : owns
-  USERS ||--o{ TUTOR_WISHLIST : saves
-  USERS ||--o{ TUTOR_WISHLIST : is_saved_by
-  BOOKINGS ||--o| REVIEWS : may_receive
-  USERS ||--o{ REVIEWS : writes
-  SUBJECTS ||--o{ REVIEWS : rates_for
   USERS ||--o{ NOTIFICATIONS : receives
   BOOKINGS ||--o{ NOTIFICATIONS : relates_to
 ~~~
@@ -142,10 +120,9 @@ erDiagram
 - Kode undangan aktif disimpan sebagai hash, berlaku 24 jam, dan terhapus saat berhasil ditebus.
 - Satu slot tidak dapat memiliki lebih dari satu booking aktif berstatus PENDING atau ACCEPTED; indeks unik parsial melindungi aturan ini.
 - Booking menyimpan price_at_booking agar perubahan tarif profil tutor tidak mengubah transaksi lama.
-- Satu booking hanya dapat memiliki satu ulasan; rating dibatasi pada 1–5.
 - Foreign key SQLite diaktifkan saat database dibuka. Perubahan skema lama dilakukan lewat ensureColumn tanpa menghapus akun atau booking.
 - Waktu booking dan jadwal disimpan sebagai ISO-8601 UTC. Tampilan waktu mengikuti zona waktu perangkat/server aplikasi.
 
 ## Status dan keterkaitan
 
-Status booking: PENDING, ACCEPTED, REJECTED, CANCELLED, COMPLETED. Status persetujuan wali disimpan terpisah: WAITING, APPROVED, DECLINED, NOT_REQUIRED. Status sesi berlangsung berasal dari checked_in_at dan checked_out_at, bukan status booking tambahan.
+Status booking: PENDING, ACCEPTED, REJECTED, CANCELLED, COMPLETED. Status persetujuan wali disimpan terpisah: WAITING, APPROVED, DECLINED, NOT_REQUIRED. Setelah tutor menerima booking, koordinasi waktu/lokasi dilakukan lewat WhatsApp. Tutor menandai booking COMPLETED setelah slot berakhir.

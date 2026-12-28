@@ -1,5 +1,3 @@
-import {timingSafeEqual} from "node:crypto";
-
 export type Role = "STUDENT" | "TUTOR" | "PARENT" | "ADMIN";
 export type BookingStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELLED" | "COMPLETED";
 export const normalizeGuardianCode=(value:string)=>value.trim().toUpperCase().replace(/[\s-]/g,"");
@@ -54,21 +52,4 @@ export class GuardianApproval {
   constructor(public readonly bookingId: string, public status: "WAITING" | "APPROVED" | "DECLINED") {}
   approve() { if (this.status !== "WAITING") throw new Error("Persetujuan sudah diproses."); this.status = "APPROVED"; }
   decline() { if (this.status !== "WAITING") throw new Error("Persetujuan sudah diproses."); this.status = "DECLINED"; }
-}
-export class Review {
-  constructor(public readonly bookingId:string,public readonly studentId:string,public readonly tutorId:string,public readonly subjectId:string,public readonly rating:number,public readonly comment:string=""){if(!Number.isInteger(rating)||rating<1||rating>5)throw new Error("Rating harus bilangan bulat 1–5.");if(comment.length>500)throw new Error("Komentar terlalu panjang.");}
-}
-export class SessionHandshake {
-  constructor(public readonly mode:"OFFLINE"|"ONLINE",public readonly pin:string,public readonly endsAt:Date,public checkedInAt:string="",public checkedOutAt:string=""){}
-  checkIn(providedPin:string,now=new Date()){
-    if(this.checkedInAt)throw new Error("Sesi sudah check-in.");
-    if(this.mode==="OFFLINE"){const valid=/^\d{4}$/.test(providedPin)&&/^\d{4}$/.test(this.pin)&&timingSafeEqual(Buffer.from(providedPin),Buffer.from(this.pin));if(!valid)throw new Error("PIN sesi tidak cocok.");}
-    this.checkedInAt=now.toISOString();
-  }
-  checkOut(now=new Date()){
-    if(!this.checkedInAt)throw new Error("Tutor harus check-in sebelum sesi selesai.");
-    if(this.checkedOutAt)throw new Error("Sesi sudah check-out.");
-    if(this.endsAt>now)throw new Error("Sesi belum mencapai waktu selesai yang dijadwalkan.");
-    this.checkedOutAt=now.toISOString();
-  }
 }

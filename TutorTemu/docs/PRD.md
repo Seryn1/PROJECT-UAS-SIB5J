@@ -21,25 +21,28 @@ TutorTemu membantu siswa menemukan tutor dan mengajukan sesi belajar. Targetnya 
 | Booking | Membuat, membatalkan, menerima, menolak, menyelesaikan booking | Mengelola profil atau mengirim notifikasi eksternal | Validasi otorisasi, status, jadwal, bentrok; snapshot tarif; transisi status eksplisit |
 | Student/Tutor Dashboard | Ringkasan data milik pengguna dan form aksi sesuai peran | Menjadi sumber aturan bisnis | Query selalu dibatasi identitas dari sesi; aksi divalidasi ulang server-side |
 
-**Batas fitur:** tidak ada pembayaran, chat, video call, notifikasi email/WhatsApp, unggah foto, atau pemesanan diri sendiri. Admin, wishlist, rating per subject, serta notifikasi in-app termasuk MVP hasil perluasan.
+**Batas fitur:** tidak ada pembayaran, chat, video call, notifikasi email/WhatsApp, unggah foto, atau pemesanan diri sendiri. Admin dan notifikasi in-app termasuk MVP hasil perluasan.
 
 ## Alur bisnis yang wajib didemokan
 
-1. Pengguna mendaftar sebagai siswa atau tutor lalu masuk ke dashboard sesuai peran.
-2. Tutor melengkapi profil, memilih mata pelajaran, dan menambahkan slot yang akan datang.
-3. Siswa mencari tutor aktif, membuka detail, memilih mata pelajaran dan slot, lalu mengirim permintaan.
-4. Server memvalidasi slot dan menyimpan booking berstatus `PENDING` dengan `price_at_booking`.
-5. Tutor pemilik booking menerima (`ACCEPTED`) atau menolak (`REJECTED`). Hanya booking diterima yang mengunci slot terhadap booking aktif lain.
-6. Siswa dapat membatalkan hanya booking `PENDING` (`CANCELLED`).
-7. Tutor pemilik menandai booking `ACCEPTED` sebagai `COMPLETED` setelah waktu sesi selesai.
+1. Siswa, tutor, atau orang tua mendaftar dan login ke portal sesuai role. Admin dibuat oleh pengelola, bukan dari formulir umum.
+2. Siswa menautkan akun orang tua dengan kode sebelum dapat mengajukan booking.
+3. Tutor melengkapi profil, memilih mata pelajaran, mengisi nomor WhatsApp, dan menambahkan slot yang akan datang.
+4. Siswa mencari tutor aktif dengan filter area, jadwal, dan rentang tarif; pilih slot lalu kirim permintaan.
+5. Server memvalidasi slot dan menyimpan booking berstatus `PENDING` beserta guardian_status `WAITING` dan snapshot `price_at_booking`.
+6. Orang tua menyetujui untuk meneruskan permintaan ke tutor, menolak, atau meminta jadwal baru. Persetujuan wali bukan status booking.
+7. Tutor pemilik booking menerima (`ACCEPTED`) atau menolak (`REJECTED`). Siswa/tutor/orang tua mengoordinasikan pertemuan melalui WhatsApp setelah tutor menerima.
+8. Siswa dapat membatalkan hanya booking `PENDING` (`CANCELLED`). Orang tua dapat menjadwalkan ulang booking belum selesai.
+9. Tutor menandai booking `ACCEPTED` sebagai `COMPLETED` setelah waktu slot berakhir.
 
 ## Status dan aturan transisi
 
 | Status | Transisi yang sah | Pelaku |
 |---|---|---|
-| `PENDING` | `ACCEPTED`, `REJECTED` | Tutor pemilik |
-| `PENDING` | `CANCELLED` | Siswa pemilik |
-| `ACCEPTED` | `COMPLETED` | Tutor pemilik, hanya setelah `ends_at` |
+| `PENDING` | `ACCEPTED`, `REJECTED` | Tutor pemilik, setelah guardian_status APPROVED |
+| `PENDING` | `CANCELLED` | Siswa pemilik atau orang tua tertaut yang menolak/minta jadwal baru |
+| `ACCEPTED` | `COMPLETED` | Tutor pemilik, setelah `ends_at` |
+| `ACCEPTED` | `CANCELLED` | Orang tua tertaut yang meminta jadwal baru sebelum selesai |
 | `REJECTED`, `CANCELLED`, `COMPLETED` | Tidak ada | — |
 
 Slot dengan booking `PENDING` atau `ACCEPTED` tidak dapat diminta ulang. Penolakan/pembatalan melepas slot. Pemeriksaan ketersediaan dan insert dilakukan dalam transaksi database; unique partial index menjadi perlindungan tambahan terhadap double booking.
@@ -48,7 +51,7 @@ Slot dengan booking `PENDING` atau `ACCEPTED` tidak dapat diminta ulang. Penolak
 
 SQLite lokal: `users`, `tutor_profiles`, `subjects`, `tutor_subjects`, `availability_slots`, `bookings`. Foreign key aktif. Kata sandi disimpan sebagai hash scrypt, bukan teks biasa. Tarif booking disalin saat permintaan dibuat. Waktu disimpan sebagai ISO-8601 UTC. Data demo dibuat lewat seed idempoten dan hanya akun demo yang diketahui dokumentasinya.
 
-Rating per mata pelajaran termasuk dalam perluasan MVP: satu ulasan 1–5 per booking COMPLETED.
+Fitur perbandingan dan ulasan tutor di luar ruang lingkup aktif.
 
 ## Halaman MVP
 
@@ -102,12 +105,12 @@ Perluasan berikut berada dalam lingkup implementasi versi ini. Semua siswa wajib
 |---|---|
 | Portal per role | Halaman masuk terpisah untuk siswa, tutor, orang tua, admin. Role divalidasi terhadap akun database; admin tidak bisa mendaftar sendiri. |
 | Admin pusat | Satu dashboard admin melihat semua akun/role, jumlah booking dan relasi anak; dapat mengaktifkan/menonaktifkan akun non-admin. Semua pendaftaran dan booking otomatis tercatat melalui tabel bersama. |
-| Pencarian | Dual-range harga per jam, mata pelajaran, area kota/kecamatan, hari kerja/akhir pekan, dan pagi/siang/sore. Harga per sesi dinormalisasi dengan durasi. Filter lokasi adalah pencocokan teks area, bukan jarak GPS. |
+| Pencarian | Pilihan rentang tarif per jam, mata pelajaran, area kota/kecamatan, hari kerja/akhir pekan, dan pagi/siang/sore. Harga per sesi dinormalisasi dengan durasi. Filter lokasi adalah pencocokan teks area, bukan jarak GPS. Filter lanjutan hanya tampil untuk role siswa. |
 | Profil tutor | Bio, pendidikan/lulusan, pengalaman tahun dan riwayat kerja, prestasi, skill, sertifikat opsional, gaya mengajar, tarif, durasi, area mengajar, nomor WhatsApp, mata pelajaran. Alamat rumah lengkap tutor tidak ditampilkan. |
-| Area siswa | Siswa menyimpan kota, kecamatan, dan alamat untuk dirinya sendiri. Pencarian memakai kota/kecamatan; alamat rinci tidak ditampilkan ke tutor/publik. |
-| Wishlist dan rating | Siswa menyimpan/menghapus tutor; orang tua tertaut dapat membandingkan wishlist. Siswa memberi satu rating 1–5 per booking selesai; ringkasan rating dihitung per mata pelajaran tutor. |
+| Area siswa dan kontak | Siswa menyimpan kota, kecamatan, alamat privat, dan nomor WhatsApp opsional. Pencarian memakai kota/kecamatan; kontak dibagikan hanya kepada orang tua tertaut dan tutor setelah booking diterima. |
+| Filter tarif | Siswa memilih salah satu rentang tarif per jam yang jelas; perhitungan mengonversi tarif sesi berdasarkan durasinya. |
 | Reschedule orang tua | Orang tua dapat menyetujui, menolak, atau meminta jadwal baru. Permintaan jadwal baru membatalkan booking lama, melepas slot, memberi pemberitahuan in-app kepada siswa, dan meminta siswa mengajukan slot lain. |
-| Keamanan sesi offline | Tutor menentukan mode slot offline/online. Pada offline, booking diterima membuat PIN 4 digit yang hanya terlihat oleh siswa pada waktu sesi. Tutor memasukkan PIN untuk check-in; sesi tampil “Sedang mengajar”; check-out menandai selesai. |
-| Pemberitahuan sesi | Persetujuan wali, check-in, dan check-out ditampilkan sebagai pemberitahuan in-app. Tidak ada pengiriman WhatsApp/email eksternal. |
+| Koordinasi pertemuan | Setelah tutor menerima booking, siswa/tutor/orang tua memakai nomor WhatsApp yang tersimpan untuk menyepakati lokasi dan waktu pertemuan. Tutor menandai booking Selesai secara manual setelah slot berakhir. |
+| Pemberitahuan | Permintaan baru, keputusan orang tua, dan reschedule tampil sebagai pemberitahuan in-app. Detail pertemuan dikoordinasikan langsung melalui tautan WhatsApp; aplikasi tidak mengirim pesan otomatis. |
 
-Status booking tetap lima status inti. Status mengajar diturunkan dari waktu check-in/check-out agar alur status booking tetap sederhana. Booking dengan guardian_status WAITING tetap tampak di dashboard tutor sebagai menunggu persetujuan, tetapi tombol terima/tolak tidak tersedia. Jika siswa belum menautkan orang tua, server menolak pembuatan booking dan menampilkan instruksi tautan. Booking baru membuat notifikasi in-app pada dashboard orang tua; permintaan WAITING yang belum memiliki baris notifikasi tetap ditampilkan sebagai fallback. Tutor hanya dapat check-in di antara waktu mulai dan akhir slot. PIN offline 4 digit hanya tampil kepada siswa pada rentang waktu sesi; sesi online tidak menggunakan PIN. Check-out menyelesaikan booking dan mencatat notifikasi in-app kepada orang tua tertaut.
+Status booking tetap lima status inti. Booking dengan guardian_status WAITING tampak di dashboard tutor, tetapi tombol terima/tolak belum tersedia. Jika siswa belum menautkan orang tua, server menolak booking. Pengajuan baru dan keputusan wali tampil sebagai notifikasi in-app. Setelah booking diterima, nomor WhatsApp siswa dan tutor tersedia bagi pihak yang terkait untuk mengatur pertemuan. Tutor menandai booking COMPLETED secara manual setelah waktu slot berakhir; sistem tidak melacak kehadiran atau mengirim notifikasi mulai/selesai sesi.

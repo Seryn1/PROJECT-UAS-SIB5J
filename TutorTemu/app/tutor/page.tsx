@@ -1,10 +1,72 @@
 import Link from "next/link";
-import {redirect} from "next/navigation";
-import {getCurrentUser} from "@/lib/auth";
-import {checkInAction,checkOutAction,tutorBookingAction} from "@/lib/actions";
-import {getTutorBookings,getTutorProfile,getTutorWaitingApprovalCount} from "@/lib/queries";
-import {Feedback,statusLabel} from "@/components/Feedback";
-export default async function TutorDashboard({searchParams}:{searchParams:Promise<{error?:string}>}){
- const user=await getCurrentUser();if(!user)redirect("/login/tutor");if(user.role!=="TUTOR")redirect(user.role==="STUDENT"?"/student":user.role==="PARENT"?"/parent":"/admin");const p=await searchParams,bookings=getTutorBookings(user.id),profile=getTutorProfile(user.id),waiting=getTutorWaitingApprovalCount(user.id).n,now=new Date();
- return <main className="dashboard"><Feedback error={p.error}/><div className="dashboard-top"><div><div className="eyebrow">Dashboard tutor</div><h1>Selamat datang, {user.name.split(" ")[0]}</h1><p className="muted">Akun: {user.email} · Kelola permintaan, keamanan check-in, dan sesi belajar.</p></div><div className="booking-actions"><Link className="button button-small" href="/tutor/profile">Profil tutor</Link><Link className="button button-small button-ghost" href="/tutor/schedule">Jadwal</Link></div></div>{!profile?.bio&&<div className="alert">Lengkapi biodata dan mata pelajaran agar siswa dapat menemukanmu. <Link className="link" href="/tutor/profile">Lengkapi profil →</Link></div>}{waiting>0&&<div className="alert">Ada {waiting} permintaan yang menunggu persetujuan orang tua. Permintaan tetap terlihat di bawah; aksi tutor terbuka setelah disetujui.</div>}<div className="section-head"><div><h2>Semua permintaan sesi</h2><p>Termasuk permintaan yang masih menunggu persetujuan wali.</p></div></div>{bookings.length?<div className="booking-list">{bookings.map(b=><article className="card booking-card" key={String(b.id)}><div className="booking-head"><div><h3>{String(b.student_name)}</h3><div className="muted">{String(b.subject_name)} · {b.mode==="OFFLINE"?"Offline":"Online"}</div></div><span className={"status "+String(b.checked_in_at&&!b.checked_out_at?"IN_PROGRESS":b.guardian_status==="WAITING"?"WAITING":b.status)}>{b.checked_in_at&&!b.checked_out_at?"Sedang mengajar":b.guardian_status==="WAITING"?statusLabel("WAITING"):statusLabel(String(b.status))}</span></div><div className="meta"><span>{new Date(String(b.starts_at)).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</span><span>Rp {Number(b.price_at_booking).toLocaleString("id-ID")}</span></div>{Boolean(b.note)&&<p className="muted">Catatan siswa: {String(b.note)}</p>}{b.guardian_status==="WAITING"&&<p className="notice">Siswa ini menautkan akun orang tua. Tunggu persetujuan; tombol keputusan tutor belum aktif.</p>}{b.status==="PENDING"&&b.guardian_status!=="WAITING"&&<div className="booking-actions"><form action={tutorBookingAction}><input type="hidden" name="bookingId" value={String(b.id)}/><input type="hidden" name="action" value="accept"/><button className="button button-small">Terima</button></form><form action={tutorBookingAction}><input type="hidden" name="bookingId" value={String(b.id)}/><input type="hidden" name="action" value="reject"/><button className="button button-small button-danger">Tolak</button></form></div>}{b.status==="ACCEPTED"&&!b.checked_in_at&&new Date(String(b.starts_at))<=now&&new Date(String(b.ends_at))>=now&&<form action={checkInAction} className="checkin-form"><strong>Mulai sesi {b.mode==="OFFLINE"?"offline":"online"}</strong>{b.mode==="OFFLINE"?<div className="field"><label>Masukkan PIN 4 digit dari siswa</label><input name="pin" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} required placeholder="0000"/></div>:<p className="notice">Tandai saat sesi online dimulai.</p>}<input type="hidden" name="bookingId" value={String(b.id)}/><button className="button button-small">Check-in / mulai mengajar</button></form>}{b.status==="ACCEPTED"&&!b.checked_in_at&&new Date(String(b.starts_at))>now&&<p className="notice">Menunggu jadwal. PIN siswa akan tersedia saat sesi dimulai.</p>}{b.status==="ACCEPTED"&&!b.checked_in_at&&new Date(String(b.ends_at))<now&&<p className="alert">Waktu slot sudah lewat. Minta siswa/orang tua memilih jadwal pengganti.</p>}{b.checked_in_at&&!b.checked_out_at&&<div className="checkin-active"><p>Sesi dimulai pukul {new Date(String(b.checked_in_at)).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"})}. Orang tua siswa mendapat notifikasi.</p><form action={checkOutAction}><input type="hidden" name="bookingId" value={String(b.id)}/><button className="button button-small">Check-out / tandai sesi selesai</button></form></div>}{b.checked_out_at&&<p className="alert success">Sesi selesai pukul {new Date(String(b.checked_out_at)).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"})}.</p>}</article>)}</div>:<div className="empty"><strong>Belum ada permintaan sesi</strong>Pastikan siswa memilih profil tutor ini; permintaan orang tua-tertaut akan muncul dengan status persetujuan.</div>}</main>;
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { tutorBookingAction } from "@/lib/actions";
+import { getTutorBookings, getTutorProfile, getTutorWaitingApprovalCount } from "@/lib/queries";
+import { Feedback, statusLabel } from "@/components/Feedback";
+
+export default async function TutorDashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login/tutor");
+  if (user.role !== "TUTOR") redirect(user.role === "STUDENT" ? "/student" : user.role === "PARENT" ? "/parent" : "/admin");
+  const params = await searchParams;
+  const bookings = getTutorBookings(user.id);
+  const profile = getTutorProfile(user.id);
+  const waiting = getTutorWaitingApprovalCount(user.id).n;
+  const now = new Date();
+
+  return (
+    <main className="dashboard">
+      <Feedback error={params.error} />
+      <div className="dashboard-top">
+        <div>
+          <div className="eyebrow">Dashboard tutor</div>
+          <h1>Selamat datang, {user.name.split(" ")[0]}</h1>
+          <p className="muted">Akun: {user.email} · Kelola permintaan; koordinasikan pertemuan lewat WhatsApp.</p>
+        </div>
+        <div className="booking-actions">
+          <Link className="button button-small" href="/tutor/profile">Profil tutor</Link>
+          <Link className="button button-small button-ghost" href="/tutor/schedule">Jadwal</Link>
+        </div>
+      </div>
+      {!profile?.bio && <div className="alert">Lengkapi biodata dan mata pelajaran agar siswa dapat menemukanmu. <Link className="link" href="/tutor/profile">Lengkapi profil →</Link></div>}
+      {waiting > 0 && <div className="alert">Ada {waiting} permintaan yang menunggu persetujuan orang tua. Permintaan tetap terlihat di bawah; tombol keputusan aktif setelah disetujui.</div>}
+      <div className="section-head"><div><h2>Semua permintaan</h2><p>Setelah menerima booking, hubungi siswa melalui WhatsApp untuk mengatur pertemuan.</p></div></div>
+      {bookings.length ? (
+        <div className="booking-list">
+          {bookings.map((booking) => {
+            const waitingForParent = booking.status === "PENDING" && booking.guardian_status === "WAITING";
+            const end = new Date(String(booking.ends_at));
+            return (
+              <article className="card booking-card" key={String(booking.id)}>
+                <div className="booking-head">
+                  <div><h3>{String(booking.student_name)}</h3><div className="muted">{String(booking.subject_name)} · {booking.mode === "OFFLINE" ? "Offline" : "Online"}</div></div>
+                  <span className={"status " + (waitingForParent ? "WAITING" : String(booking.status))}>{waitingForParent ? statusLabel("WAITING") : statusLabel(String(booking.status))}</span>
+                </div>
+                <div className="meta"><span>{new Date(String(booking.starts_at)).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}</span><span>Rp {Number(booking.price_at_booking).toLocaleString("id-ID")}</span></div>
+                {Boolean(booking.note) && <p className="muted">Catatan siswa: {String(booking.note)}</p>}
+                {waitingForParent && <p className="notice">Siswa ini menautkan akun orang tua. Tunggu persetujuan sebelum mengambil keputusan.</p>}
+                {booking.status === "PENDING" && !waitingForParent && (
+                  <div className="booking-actions">
+                    <form action={tutorBookingAction}><input type="hidden" name="bookingId" value={String(booking.id)} /><input type="hidden" name="action" value="accept" /><button className="button button-small">Terima</button></form>
+                    <form action={tutorBookingAction}><input type="hidden" name="bookingId" value={String(booking.id)} /><input type="hidden" name="action" value="reject" /><button className="button button-small button-danger">Tolak</button></form>
+                  </div>
+                )}
+                {booking.status === "ACCEPTED" && (
+                  <div className="contact-panel">
+                    <p className="notice">Sesi diterima. Sepakati detail pertemuan langsung melalui WhatsApp.</p>
+                    {booking.student_whatsapp && <a className="button button-small whatsapp-link" href={"https://wa.me/" + String(booking.student_whatsapp).replace(/[^0-9]/g, "")} target="_blank" rel="noreferrer">Hubungi siswa via WhatsApp</a>}
+                    {!booking.student_whatsapp && <p className="muted">Siswa belum mengisi nomor WhatsApp.</p>}
+                    {end <= now ? (
+                      <form action={tutorBookingAction} className="booking-actions"><input type="hidden" name="bookingId" value={String(booking.id)} /><input type="hidden" name="action" value="complete" /><button className="button button-small">Tandai sesi selesai</button></form>
+                    ) : <p className="notice">Tandai sesi selesai setelah waktu slot berakhir.</p>}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      ) : <div className="empty"><strong>Belum ada permintaan sesi</strong>Permintaan baru dari siswa akan muncul di sini.</div>}
+    </main>
+  );
 }

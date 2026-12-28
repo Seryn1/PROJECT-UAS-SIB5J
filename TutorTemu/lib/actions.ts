@@ -1,11 +1,11 @@
 "use server";
-import { randomInt } from "node:crypto";
+
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db, inTransaction } from "@/lib/db";
 import { endSession, getCurrentUser, hashPassword, newId, requireUser, startSession, verifyPassword, digest } from "@/lib/auth";
 import {issueGuardianCode,redeemGuardianCode} from "@/lib/guardian-codes";
-import { Booking, SessionHandshake, type BookingStatus, type Role } from "@/lib/domain";
+import { Booking, type BookingStatus, type Role } from "@/lib/domain";
 
 const text=(form:FormData,key:string)=>String(form.get(key)||"").trim();
 const err=(path:string,message:string):never=>redirect(path+"?error="+encodeURIComponent(message));
@@ -84,41 +84,15 @@ export async function cancelBookingAction(form:FormData) {
 export async function tutorBookingAction(form:FormData) {
   let tutor;try{tutor=await requireUser("TUTOR");}catch{redirect("/login/tutor");}
   const id=text(form,"bookingId"),action=text(form,"action");
-  const row=db.prepare("SELECT b.status,b.student_id,b.tutor_id,b.subject_id,b.slot_id,b.price_at_booking,sl.mode FROM bookings b JOIN availability_slots sl ON sl.id=b.slot_id WHERE b.id=? AND b.tutor_id=? AND b.guardian_status IN ('APPROVED','NOT_REQUIRED')").get(id,tutor.id) as {status:BookingStatus;student_id:string;tutor_id:string;subject_id:string;slot_id:string;price_at_booking:number;mode:string}|undefined;
+  const row=db.prepare("SELECT b.status,b.student_id,b.tutor_id,b.subject_id,b.slot_id,b.price_at_booking,sl.ends_at FROM bookings b JOIN availability_slots sl ON sl.id=b.slot_id WHERE b.id=? AND b.tutor_id=? AND b.guardian_status IN ('APPROVED','NOT_REQUIRED')").get(id,tutor.id) as {status:BookingStatus;student_id:string;tutor_id:string;subject_id:string;slot_id:string;price_at_booking:number;ends_at:string}|undefined;
   if(!row)err("/tutor","Permintaan tidak ditemukan. Jika siswa tertaut, tunggu persetujuan orang tua.");
   const booking=new Booking(id,row!.student_id,row!.tutor_id,row!.subject_id,row!.slot_id,row!.price_at_booking,row!.status);let next:BookingStatus;
-  try{if(action==="accept"){booking.accept();next=booking.status;}else if(action==="reject"){booking.reject();next=booking.status;}else throw new Error("Aksi tidak dikenal.");}catch(error){err("/tutor",error instanceof Error?error.message:"Aksi gagal.");}
-  const pin=action==="accept"&&row!.mode==="OFFLINE"?String(randomInt(0,10000)).padStart(4,"0"):"";
-  const result=db.prepare("UPDATE bookings SET status=?,session_pin=?,updated_at=? WHERE id=? AND tutor_id=? AND status='PENDING' AND guardian_status IN ('APPROVED','NOT_REQUIRED')").run(next!,pin,new Date().toISOString(),id,tutor.id);
+  try{if(action==="accept"){booking.accept();next=booking.status;}else if(action==="reject"){booking.reject();next=booking.status;}else if(action==="complete"){booking.complete(new Date(),new Date(row!.ends_at));next=booking.status;}else throw new Error("Aksi tidak dikenal.");}catch(error){err("/tutor",error instanceof Error?error.message:"Aksi gagal.");}
+  const result=db.prepare("UPDATE bookings SET status=?,updated_at=? WHERE id=? AND tutor_id=? AND status=? AND guardian_status IN ('APPROVED','NOT_REQUIRED')").run(next!,new Date().toISOString(),id,tutor.id,row!.status);
   if(!result.changes)err("/tutor","Status booking sudah berubah. Muat ulang halaman.");
   revalidatePath("/tutor");revalidatePath("/student");revalidatePath("/parent");revalidatePath("/");redirect("/tutor");
 }
 
-export async function checkInAction(form:FormData) {
-  let tutor;try{tutor=await requireUser("TUTOR");}catch{redirect("/login/tutor");}
-  const id=text(form,"bookingId"),pin=text(form,"pin");
-  const row=db.prepare("SELECT b.student_id,b.session_pin,b.checked_in_at,b.checked_out_at,b.status,sl.mode,sl.starts_at,sl.ends_at,s.name subject_name FROM bookings b JOIN availability_slots sl ON sl.id=b.slot_id JOIN subjects s ON s.id=b.subject_id WHERE b.id=? AND b.tutor_id=? AND b.guardian_status IN ('APPROVED','NOT_REQUIRED')").get(id,tutor.id) as {student_id:string;session_pin:string;checked_in_at:string;checked_out_at:string;status:string;mode:"OFFLINE"|"ONLINE";starts_at:string;ends_at:string;subject_name:string}|undefined;
-  if(!row||row.status!=="ACCEPTED")err("/tutor","Sesi tidak dapat dimulai.");
-  const now=new Date();if(new Date(row!.starts_at)>now)err("/tutor","Tunggu sampai jadwal sesi dimulai. PIN siswa baru ditampilkan pada waktu mulai.");if(new Date(row!.ends_at)<now)err("/tutor","Waktu slot sudah berakhir. Minta siswa dan orang tua memilih jadwal baru.");
-  const handshake=new SessionHandshake(row!.mode,row!.session_pin,new Date(row!.ends_at),row!.checked_in_at,row!.checked_out_at);try{handshake.checkIn(pin,now);}catch(error){err("/tutor",error instanceof Error?error.message:"PIN sesi tidak valid.");}
-  const iso=handshake.checkedInAt,result=db.prepare("UPDATE bookings SET checked_in_at=?,updated_at=? WHERE id=? AND tutor_id=? AND status='ACCEPTED' AND checked_in_at=''").run(iso,iso,id,tutor.id);
-  if(!result.changes)err("/tutor","Sesi sudah dimulai. Muat ulang halaman.");
-  const parent=db.prepare("SELECT parent_id FROM guardian_links WHERE student_id=?").get(row!.student_id) as {parent_id:string}|undefined;
-  if(parent){const clock=now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"});db.prepare("INSERT INTO notifications(id,user_id,booking_id,message,created_at) VALUES(?,?,?,?,?)").run(newId(),parent.parent_id,id,"Sesi "+row!.subject_name+" dimulai pukul "+clock,iso);}
-  revalidatePath("/tutor");revalidatePath("/student");revalidatePath("/parent");redirect("/tutor");
-}
-
-export async function checkOutAction(form:FormData) {
-  let tutor;try{tutor=await requireUser("TUTOR");}catch{redirect("/login/tutor");}
-  const id=text(form,"bookingId"),now=new Date(),iso=now.toISOString();
-  const row=db.prepare("SELECT b.student_id,b.status,b.checked_in_at,b.checked_out_at,b.session_pin,sl.mode,sl.ends_at,s.name subject_name FROM bookings b JOIN availability_slots sl ON sl.id=b.slot_id JOIN subjects s ON s.id=b.subject_id WHERE b.id=? AND b.tutor_id=?").get(id,tutor.id) as {student_id:string;status:string;checked_in_at:string;checked_out_at:string;session_pin:string;mode:"OFFLINE"|"ONLINE";ends_at:string;subject_name:string}|undefined;
-  if(!row||row.status!=="ACCEPTED")err("/tutor","Sesi tidak dapat diselesaikan.");const handshake=new SessionHandshake(row!.mode,row!.session_pin,new Date(row!.ends_at),row!.checked_in_at,row!.checked_out_at);try{handshake.checkOut(now);}catch(error){err("/tutor",error instanceof Error?error.message:"Sesi belum selesai.");}
-  const result=db.prepare("UPDATE bookings SET status='COMPLETED',checked_out_at=?,updated_at=? WHERE id=? AND tutor_id=? AND status='ACCEPTED' AND checked_in_at<>'' AND checked_out_at=''").run(iso,iso,id,tutor.id);
-  if(!result.changes)err("/tutor","Sesi sudah diselesaikan.");
-  const parent=db.prepare("SELECT parent_id FROM guardian_links WHERE student_id=?").get(row!.student_id) as {parent_id:string}|undefined;
-  if(parent){const clock=now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"});db.prepare("INSERT INTO notifications(id,user_id,booking_id,message,created_at) VALUES(?,?,?,?,?)").run(newId(),parent.parent_id,id,"Sesi "+row!.subject_name+" selesai pukul "+clock,iso);}
-  revalidatePath("/tutor");revalidatePath("/student");revalidatePath("/parent");redirect("/tutor");
-}
 
 export type GuardianCodeActionState={code?:string;error?:string};
 export async function createGuardianCodeAction(_previousState:GuardianCodeActionState,_formData:FormData):Promise<GuardianCodeActionState> {
@@ -136,7 +110,7 @@ export async function guardianDecisionAction(form:FormData) {
   const bookingId=text(form,"bookingId"),decision=text(form,"decision");
   const now=new Date().toISOString();
   if(!["approve","decline","reschedule"].includes(decision))err("/parent","Pilihan tidak valid.");
-  const linked="EXISTS(SELECT 1 FROM guardian_links gl WHERE gl.parent_id=? AND gl.student_id=bookings.student_id)",rescheduleCondition="((status='PENDING' AND guardian_status='WAITING') OR (status='ACCEPTED' AND guardian_status='APPROVED' AND checked_in_at=''))",decisionCondition=decision==="reschedule"?rescheduleCondition:"status='PENDING' AND guardian_status='WAITING'";
+  const linked="EXISTS(SELECT 1 FROM guardian_links gl WHERE gl.parent_id=? AND gl.student_id=bookings.student_id)",rescheduleCondition="((status='PENDING' AND guardian_status='WAITING') OR (status='ACCEPTED' AND guardian_status='APPROVED'))",decisionCondition=decision==="reschedule"?rescheduleCondition:"status='PENDING' AND guardian_status='WAITING'";
   const booking=db.prepare("SELECT student_id FROM bookings WHERE id=? AND "+decisionCondition+" AND "+linked).get(bookingId,parent.id) as {student_id:string}|undefined;
   if(!booking)err("/parent","Permintaan tidak ditemukan atau sudah diproses.");
   const result=decision==="approve"
@@ -151,29 +125,11 @@ export async function guardianDecisionAction(form:FormData) {
   redirect("/parent");
 }
 
-export async function toggleWishlistAction(form:FormData) {
-  let student;try{student=await requireUser("STUDENT");}catch{redirect("/login/student");}
-  const tutorId=text(form,"tutorId"),intent=text(form,"intent");
-  if(!db.prepare("SELECT 1 FROM users WHERE id=? AND role='TUTOR' AND is_active=1").get(tutorId))err("/","Tutor tidak ditemukan.");
-  if(intent==="remove")db.prepare("DELETE FROM tutor_wishlist WHERE student_id=? AND tutor_id=?").run(student.id,tutorId);
-  else db.prepare("INSERT OR IGNORE INTO tutor_wishlist(student_id,tutor_id,created_at) VALUES(?,?,?)").run(student.id,tutorId,new Date().toISOString());
-  revalidatePath("/");revalidatePath("/student");revalidatePath("/parent");redirect("/");
-}
-
-export async function createReviewAction(form:FormData) {
-  let student;try{student=await requireUser("STUDENT");}catch{redirect("/login/student");}
-  const bookingId=text(form,"bookingId"),rating=Number(text(form,"rating")),comment=text(form,"comment").slice(0,500);
-  if(!Number.isInteger(rating)||rating<1||rating>5)err("/student","Pilih rating 1 sampai 5.");
-  const booking=db.prepare("SELECT tutor_id,subject_id FROM bookings WHERE id=? AND student_id=? AND status='COMPLETED'").get(bookingId,student.id) as {tutor_id:string;subject_id:string}|undefined;
-  if(!booking)err("/student","Ulasan hanya dapat diberikan untuk sesi selesai milik Anda.");
-  try{db.prepare("INSERT INTO reviews(id,booking_id,student_id,tutor_id,subject_id,rating,comment,created_at) VALUES(?,?,?,?,?,?,?,?)").run(newId(),bookingId,student.id,booking!.tutor_id,booking!.subject_id,rating,comment,new Date().toISOString());}catch{err("/student","Anda sudah memberi rating untuk sesi ini.");}
-  revalidatePath("/student");revalidatePath("/tutors/"+booking!.tutor_id);redirect("/student");
-}
-
 export async function saveStudentProfileAction(form:FormData) {
   let student;try{student=await requireUser("STUDENT");}catch{redirect("/login/student");}
-  const city=text(form,"city").slice(0,80),area=text(form,"area").slice(0,100),address=text(form,"address").slice(0,240);
-  db.prepare("INSERT INTO student_profiles(user_id,city,area,address) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET city=excluded.city,area=excluded.area,address=excluded.address").run(student.id,city,area,address);
+  const city=text(form,"city").slice(0,80),area=text(form,"area").slice(0,100),address=text(form,"address").slice(0,240),whatsapp=text(form,"whatsapp");
+  if(whatsapp&&!/^\+?[0-9 ()-]{8,20}$/.test(whatsapp))err("/student","Masukkan nomor WhatsApp dengan kode negara, misalnya +62 812 3456 7890.");
+  db.prepare("INSERT INTO student_profiles(user_id,city,area,address,whatsapp) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET city=excluded.city,area=excluded.area,address=excluded.address,whatsapp=excluded.whatsapp").run(student.id,city,area,address,whatsapp);
   revalidatePath("/");revalidatePath("/student");ok("/student","Area belajar disimpan.");
 }
 

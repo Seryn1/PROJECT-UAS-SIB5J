@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_TutorTemu" targetNamespace="https://tutortemu.local/bpmn">
+  <bpmn:process id="Process_TutorTemuBooking" name="TutorTemu — Booking Sesi Les" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_TutorTemu">
+      <bpmn:lane id="Lane_Student" name="Siswa">
+        <bpmn:flowNodeRef>Start_StudentNeedsTutor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SelectTutorSlot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GenerateGuardianCode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SelectNewSlot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_ParentDeclined</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_TutorRejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_BookingCompleted</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Sistem TutorTemu">
+        <bpmn:flowNodeRef>Gateway_ParentLinked</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_CodeValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CodeInvalid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_LinkGuardian</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_SlotValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SlotUnavailable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CreatePendingBooking</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ParentApproved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ParentDeclined</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ParentReschedule</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TutorAccepted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TutorRejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MarkCompleted</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Parent" name="Orang tua tertaut">
+        <bpmn:flowNodeRef>Task_RedeemGuardianCode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParentDecision</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tutor" name="Tutor">
+        <bpmn:flowNodeRef>Gateway_TutorDecision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CoordinateWhatsApp</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_StudentNeedsTutor" name="Siswa ingin les" />
+    <bpmn:task id="Task_SelectTutorSlot" name="Cari tutor, pilih mata pelajaran dan slot" />
+    <bpmn:exclusiveGateway id="Gateway_ParentLinked" name="Orang tua sudah tertaut?" />
+    <bpmn:task id="Task_GenerateGuardianCode" name="Buat kode undangan orang tua" />
+    <bpmn:task id="Task_RedeemGuardianCode" name="Masukkan kode undangan" />
+    <bpmn:exclusiveGateway id="Gateway_CodeValid" name="Kode valid dan belum dipakai?" />
+    <bpmn:task id="Task_CodeInvalid" name="Tampilkan alasan; minta kode baru" />
+    <bpmn:task id="Task_LinkGuardian" name="Tautkan akun orang tua dan siswa" />
+    <bpmn:exclusiveGateway id="Gateway_SlotValid" name="Tutor, subject, dan slot valid?" />
+    <bpmn:task id="Task_SlotUnavailable" name="Beri tahu siswa; pilih slot lain" />
+    <bpmn:task id="Task_SelectNewSlot" name="Pilih slot lain" />
+    <bpmn:task id="Task_CreatePendingBooking" name="Simpan PENDING, snapshot tarif, dan beri notifikasi wali" />
+    <bpmn:exclusiveGateway id="Gateway_ParentDecision" name="Keputusan orang tua?" />
+    <bpmn:task id="Task_ParentApproved" name="Tandai guardian_status APPROVED" />
+    <bpmn:task id="Task_ParentDeclined" name="Batalkan booking dan lepaskan slot" />
+    <bpmn:task id="Task_ParentReschedule" name="Batalkan booking lama; lepaskan slot" />
+    <bpmn:exclusiveGateway id="Gateway_TutorDecision" name="Tutor menerima?" />
+    <bpmn:task id="Task_TutorAccepted" name="Set ACCEPTED dan kunci slot" />
+    <bpmn:task id="Task_TutorRejected" name="Set REJECTED dan lepaskan slot" />
+    <bpmn:manualTask id="Task_CoordinateWhatsApp" name="Koordinasikan lokasi dan waktu via WhatsApp" />
+    <bpmn:task id="Task_MarkCompleted" name="Tutor menandai COMPLETED setelah slot berakhir" />
+    <bpmn:endEvent id="End_ParentDeclined" name="Permintaan dibatalkan" />
+    <bpmn:endEvent id="End_TutorRejected" name="Sesi ditolak" />
+    <bpmn:endEvent id="End_BookingCompleted" name="Sesi selesai" />
+
+    <bpmn:sequenceFlow id="Flow_Start_Select" sourceRef="Start_StudentNeedsTutor" targetRef="Task_SelectTutorSlot" />
+    <bpmn:sequenceFlow id="Flow_Select_Linked" sourceRef="Task_SelectTutorSlot" targetRef="Gateway_ParentLinked" />
+    <bpmn:sequenceFlow id="Flow_Linked_No" name="Belum" sourceRef="Gateway_ParentLinked" targetRef="Task_GenerateGuardianCode" />
+    <bpmn:sequenceFlow id="Flow_Linked_Yes" name="Sudah" sourceRef="Gateway_ParentLinked" targetRef="Gateway_SlotValid" />
+    <bpmn:sequenceFlow id="Flow_Generate_Redeem" sourceRef="Task_GenerateGuardianCode" targetRef="Task_RedeemGuardianCode" />
+    <bpmn:sequenceFlow id="Flow_Redeem_Check" sourceRef="Task_RedeemGuardianCode" targetRef="Gateway_CodeValid" />
+    <bpmn:sequenceFlow id="Flow_Code_No" name="Tidak" sourceRef="Gateway_CodeValid" targetRef="Task_CodeInvalid" />
+    <bpmn:sequenceFlow id="Flow_Code_Retry" sourceRef="Task_CodeInvalid" targetRef="Task_RedeemGuardianCode" />
+    <bpmn:sequenceFlow id="Flow_Code_Yes" name="Ya" sourceRef="Gateway_CodeValid" targetRef="Task_LinkGuardian" />
+    <bpmn:sequenceFlow id="Flow_Guardian_Linked" sourceRef="Task_LinkGuardian" targetRef="Task_SelectTutorSlot" />
+    <bpmn:sequenceFlow id="Flow_Slot_No" name="Tidak" sourceRef="Gateway_SlotValid" targetRef="Task_SlotUnavailable" />
+    <bpmn:sequenceFlow id="Flow_Slot_Retry" sourceRef="Task_SlotUnavailable" targetRef="Task_SelectNewSlot" />
+    <bpmn:sequenceFlow id="Flow_SelectNew_Check" sourceRef="Task_SelectNewSlot" targetRef="Gateway_SlotValid" />
+    <bpmn:sequenceFlow id="Flow_Slot_Yes" name="Ya" sourceRef="Gateway_SlotValid" targetRef="Task_CreatePendingBooking" />
+    <bpmn:sequenceFlow id="Flow_Booking_Parent" sourceRef="Task_CreatePendingBooking" targetRef="Gateway_ParentDecision" />
+    <bpmn:sequenceFlow id="Flow_Parent_Approve" name="Setujui" sourceRef="Gateway_ParentDecision" targetRef="Task_ParentApproved" />
+    <bpmn:sequenceFlow id="Flow_Parent_Tutor" sourceRef="Task_ParentApproved" targetRef="Gateway_TutorDecision" />
+    <bpmn:sequenceFlow id="Flow_Parent_Decline" name="Tolak" sourceRef="Gateway_ParentDecision" targetRef="Task_ParentDeclined" />
+    <bpmn:sequenceFlow id="Flow_Decline_End" sourceRef="Task_ParentDeclined" targetRef="End_ParentDeclined" />
+    <bpmn:sequenceFlow id="Flow_Parent_Reschedule" name="Jadwalkan ulang" sourceRef="Gateway_ParentDecision" targetRef="Task_ParentReschedule" />
+    <bpmn:sequenceFlow id="Flow_Reschedule_Select" sourceRef="Task_ParentReschedule" targetRef="Task_SelectNewSlot" />
+    <bpmn:sequenceFlow id="Flow_Tutor_Reject" name="Tolak" sourceRef="Gateway_TutorDecision" targetRef="Task_TutorRejected" />
+    <bpmn:sequenceFlow id="Flow_TutorReject_End" sourceRef="Task_TutorRejected" targetRef="End_TutorRejected" />
+    <bpmn:sequenceFlow id="Flow_Tutor_Accept" name="Terima" sourceRef="Gateway_TutorDecision" targetRef="Task_TutorAccepted" />
+    <bpmn:sequenceFlow id="Flow_Accept_WhatsApp" sourceRef="Task_TutorAccepted" targetRef="Task_CoordinateWhatsApp" />
+    <bpmn:sequenceFlow id="Flow_WhatsApp_Complete" sourceRef="Task_CoordinateWhatsApp" targetRef="Task_MarkCompleted" />
+    <bpmn:sequenceFlow id="Flow_Complete_End" sourceRef="Task_MarkCompleted" targetRef="End_BookingCompleted" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_TutorTemuBooking">
+    <bpmndi:BPMNPlane id="Plane_TutorTemuBooking" bpmnElement="Process_TutorTemuBooking">
+      <bpmndi:BPMNShape id="Lane_Student_di" bpmnElement="Lane_Student" isHorizontal="true"><dc:Bounds x="50" y="60" width="2720" height="150" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="50" y="210" width="2720" height="180" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Parent_di" bpmnElement="Lane_Parent" isHorizontal="true"><dc:Bounds x="50" y="390" width="2720" height="150" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tutor_di" bpmnElement="Lane_Tutor" isHorizontal="true"><dc:Bounds x="50" y="540" width="2720" height="150" /></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_StudentNeedsTutor_di" bpmnElement="Start_StudentNeedsTutor"><dc:Bounds x="90" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SelectTutorSlot_di" bpmnElement="Task_SelectTutorSlot"><dc:Bounds x="170" y="95" width="155" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParentLinked_di" bpmnElement="Gateway_ParentLinked" isMarkerVisible="true"><dc:Bounds x="375" y="270" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GenerateGuardianCode_di" bpmnElement="Task_GenerateGuardianCode"><dc:Bounds x="475" y="95" width="155" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RedeemGuardianCode_di" bpmnElement="Task_RedeemGuardianCode"><dc:Bounds x="665" y="425" width="155" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CodeValid_di" bpmnElement="Gateway_CodeValid" isMarkerVisible="true"><dc:Bounds x="865" y="270" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CodeInvalid_di" bpmnElement="Task_CodeInvalid"><dc:Bounds x="965" y="330" width="155" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LinkGuardian_di" bpmnElement="Task_LinkGuardian"><dc:Bounds x="965" y="225" width="155" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SlotValid_di" bpmnElement="Gateway_SlotValid" isMarkerVisible="true"><dc:Bounds x="1195" y="270" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SlotUnavailable_di" bpmnElement="Task_SlotUnavailable"><dc:Bounds x="1300" y="225" width="160" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SelectNewSlot_di" bpmnElement="Task_SelectNewSlot"><dc:Bounds x="1300" y="95" width="155" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreatePendingBooking_di" bpmnElement="Task_CreatePendingBooking"><dc:Bounds x="1470" y="225" width="180" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParentDecision_di" bpmnElement="Gateway_ParentDecision" isMarkerVisible="true"><dc:Bounds x="1690" y="435" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ParentApproved_di" bpmnElement="Task_ParentApproved"><dc:Bounds x="1780" y="225" width="155" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ParentDeclined_di" bpmnElement="Task_ParentDeclined"><dc:Bounds x="1780" y="315" width="155" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ParentReschedule_di" bpmnElement="Task_ParentReschedule"><dc:Bounds x="1980" y="315" width="155" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TutorDecision_di" bpmnElement="Gateway_TutorDecision" isMarkerVisible="true"><dc:Bounds x="1980" y="590" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TutorAccepted_di" bpmnElement="Task_TutorAccepted"><dc:Bounds x="2080" y="225" width="155" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TutorRejected_di" bpmnElement="Task_TutorRejected"><dc:Bounds x="2080" y="315" width="155" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CoordinateWhatsApp_di" bpmnElement="Task_CoordinateWhatsApp"><dc:Bounds x="2280" y="575" width="180" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MarkCompleted_di" bpmnElement="Task_MarkCompleted"><dc:Bounds x="2470" y="225" width="170" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_ParentDeclined_di" bpmnElement="End_ParentDeclined"><dc:Bounds x="2010" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_TutorRejected_di" bpmnElement="End_TutorRejected"><dc:Bounds x="2280" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_BookingCompleted_di" bpmnElement="End_BookingCompleted"><dc:Bounds x="2660" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_Start_Select_di" bpmnElement="Flow_Start_Select"><di:waypoint x="126" y="135" /><di:waypoint x="170" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Select_Linked_di" bpmnElement="Flow_Select_Linked"><di:waypoint x="325" y="135" /><di:waypoint x="400" y="295" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Linked_No_di" bpmnElement="Flow_Linked_No"><di:waypoint x="375" y="295" /><di:waypoint x="300" y="175" /><di:waypoint x="475" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Linked_Yes_di" bpmnElement="Flow_Linked_Yes"><di:waypoint x="425" y="295" /><di:waypoint x="1195" y="295" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Generate_Redeem_di" bpmnElement="Flow_Generate_Redeem"><di:waypoint x="630" y="135" /><di:waypoint x="742" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Redeem_Check_di" bpmnElement="Flow_Redeem_Check"><di:waypoint x="820" y="465" /><di:waypoint x="890" y="320" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Code_No_di" bpmnElement="Flow_Code_No"><di:waypoint x="890" y="320" /><di:waypoint x="1042" y="330" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Code_Retry_di" bpmnElement="Flow_Code_Retry"><di:waypoint x="965" y="370" /><di:waypoint x="742" y="505" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Code_Yes_di" bpmnElement="Flow_Code_Yes"><di:waypoint x="915" y="295" /><di:waypoint x="965" y="265" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Guardian_Linked_di" bpmnElement="Flow_Guardian_Linked"><di:waypoint x="1120" y="265" /><di:waypoint x="250" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Slot_No_di" bpmnElement="Flow_Slot_No"><di:waypoint x="1215" y="270" /><di:waypoint x="1380" y="225" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Slot_Retry_di" bpmnElement="Flow_Slot_Retry"><di:waypoint x="1380" y="225" /><di:waypoint x="1377" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SelectNew_Check_di" bpmnElement="Flow_SelectNew_Check"><di:waypoint x="1455" y="135" /><di:waypoint x="1220" y="270" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Slot_Yes_di" bpmnElement="Flow_Slot_Yes"><di:waypoint x="1245" y="295" /><di:waypoint x="1470" y="265" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Booking_Parent_di" bpmnElement="Flow_Booking_Parent"><di:waypoint x="1650" y="265" /><di:waypoint x="1715" y="435" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Parent_Approve_di" bpmnElement="Flow_Parent_Approve"><di:waypoint x="1715" y="435" /><di:waypoint x="1857" y="305" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Parent_Tutor_di" bpmnElement="Flow_Parent_Tutor"><di:waypoint x="1935" y="265" /><di:waypoint x="2005" y="590" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Parent_Decline_di" bpmnElement="Flow_Parent_Decline"><di:waypoint x="1715" y="485" /><di:waypoint x="1857" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decline_End_di" bpmnElement="Flow_Decline_End"><di:waypoint x="1935" y="345" /><di:waypoint x="2028" y="153" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Parent_Reschedule_di" bpmnElement="Flow_Parent_Reschedule"><di:waypoint x="1740" y="460" /><di:waypoint x="2057" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reschedule_Select_di" bpmnElement="Flow_Reschedule_Select"><di:waypoint x="1980" y="345" /><di:waypoint x="1455" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tutor_Reject_di" bpmnElement="Flow_Tutor_Reject"><di:waypoint x="2005" y="590" /><di:waypoint x="2157" y="375" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TutorReject_End_di" bpmnElement="Flow_TutorReject_End"><di:waypoint x="2235" y="345" /><di:waypoint x="2298" y="153" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tutor_Accept_di" bpmnElement="Flow_Tutor_Accept"><di:waypoint x="2030" y="615" /><di:waypoint x="2157" y="305" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Accept_WhatsApp_di" bpmnElement="Flow_Accept_WhatsApp"><di:waypoint x="2235" y="265" /><di:waypoint x="2370" y="575" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_WhatsApp_Complete_di" bpmnElement="Flow_WhatsApp_Complete"><di:waypoint x="2460" y="615" /><di:waypoint x="2470" y="265" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Complete_End_di" bpmnElement="Flow_Complete_End"><di:waypoint x="2640" y="265" /><di:waypoint x="2678" y="153" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

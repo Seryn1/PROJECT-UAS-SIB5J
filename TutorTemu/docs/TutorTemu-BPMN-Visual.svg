@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" width="1600" height="1100">
+<style>
+text{font-family:-apple-system,'PingFang SC','Microsoft YaHei',Arial,sans-serif;fill:#18312d}.title{font-size:29px;font-weight:700}.subtitle{font-size:16px;fill:#63736d}.panel-title{font-size:21px;font-weight:700}.lane-title{font-size:15px;font-weight:700}.node{font-size:15px;font-weight:500}.small{font-size:13px;fill:#63736d}.gateway-label{font-size:13px;font-weight:600}.lane-student{fill:#e1f5ee}.lane-system{fill:#e6f1fb}.lane-parent{fill:#faeeda}.lane-tutor{fill:#e1f5ee}.task-student{fill:#fff;stroke:#0f6e56;stroke-width:2}.task-system{fill:#fff;stroke:#185fa5;stroke-width:2}.task-parent{fill:#fff;stroke:#854f0b;stroke-width:2}.task-tutor{fill:#fff;stroke:#0f6e56;stroke-width:2}.gateway{fill:#fff;stroke:#854f0b;stroke-width:2}.connector{fill:none;stroke:#5f6f69;stroke-width:2;marker-end:url(#arrow)}.separator{stroke:#d6e1db;stroke-width:1}.outline{fill:#fff;stroke:#30443d;stroke-width:2}.end-event{fill:#fff;stroke:#30443d;stroke-width:3}.note{font-size:14px;fill:#52645c}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5f6f69"/></marker></defs>
+<rect x="0" y="0" width="1600" height="1100" fill="#ffffff"/>
+<text x="60" y="50" class="title">TutorTemu — Proses Booking Sesi Les</text>
+<text x="60" y="78" class="subtitle">BPMN ringkas dengan swimlane siswa, sistem, orang tua, dan tutor</text>
+
+<text x="60" y="119" class="panel-title">1. Pengajuan dan persetujuan orang tua</text>
+<rect x="55" y="140" width="1490" height="90" rx="10" class="lane-student"/><rect x="55" y="140" width="150" height="90" rx="10" fill="#c7eadc"/><text x="130" y="188" text-anchor="middle" dominant-baseline="central" class="lane-title">SISWA</text>
+<rect x="55" y="230" width="1490" height="110" rx="10" class="lane-system"/><rect x="55" y="230" width="150" height="110" rx="10" fill="#cfe2f5"/><text x="130" y="285" text-anchor="middle" dominant-baseline="central" class="lane-title">TUTORTEMU</text>
+<rect x="55" y="340" width="1490" height="90" rx="10" class="lane-parent"/><rect x="55" y="340" width="150" height="90" rx="10" fill="#f3dfb8"/><text x="130" y="385" text-anchor="middle" dominant-baseline="central" class="lane-title">ORANG TUA</text>
+<rect x="55" y="430" width="1490" height="90" rx="10" class="lane-tutor"/><rect x="55" y="430" width="150" height="90" rx="10" fill="#c7eadc"/><text x="130" y="475" text-anchor="middle" dominant-baseline="central" class="lane-title">TUTOR</text>
+<circle cx="245" cy="185" r="18" class="outline"/><text x="245" y="215" text-anchor="middle" class="small">Mulai</text>
+<rect x="280" y="160" width="190" height="50" rx="9" class="task-student"/><text x="375" y="180" text-anchor="middle" dominant-baseline="central" class="node"><tspan x="375">Cari tutor &amp; pilih</tspan><tspan x="375" dy="19">mapel serta slot</tspan></text>
+<polygon points="560,245 590,275 560,305 530,275" class="gateway"/><text x="560" y="316" text-anchor="middle" class="gateway-label"><tspan x="560">Wali tertaut &amp;</tspan><tspan x="560" dy="16">slot valid?</tspan></text>
+<rect x="520" y="150" width="200" height="58" rx="9" class="task-student"/><text x="620" y="169" text-anchor="middle" dominant-baseline="central" class="node"><tspan x="620">Tautkan orang tua</tspan><tspan x="620" dy="19">atau pilih slot lain</tspan></text>
+<rect x="800" y="245" width="210" height="62" rx="9" class="task-system"/><text x="905" y="266" text-anchor="middle" dominant-baseline="central" class="node"><tspan x="905">Simpan PENDING</tspan><tspan x="905" dy="19">&amp; beri notifikasi wali</tspan></text>
+<polygon points="1180,355 1210,385 1180,415 1150,385" class="gateway"/><text x="1180" y="420" text-anchor="middle" class="gateway-label">Setujui?</text>
+<rect x="1270" y="248" width="205" height="54" rx="9" class="task-system"/><text x="1372" y="275" text-anchor="middle" dominant-baseline="central" class="node"><tspan x="1372">Batalkan &amp; lepas slot</tspan><tspan x="1372" dy="18">jika ditolak / reschedule</tspan></text>
+<circle cx="1495" cy="475" r="20" class="end-event"/><circle cx="1495" cy="475" r="14" fill="none" stroke="#30443d" stroke-width="1.5"/><text x="1495" y="506" text-anchor="middle" class="small">Ke tutor</text>
+<path d="M263 185H280" class="connector"/>
+<path d="M470 185H490V245H560" class="connector"/>
+<path d="M560 245V180H520" class="connector"/><text x="580" y="222" text-anchor="middle" class="small">Tidak</text>
+<path d="M520 179H490V185H470" class="connector"/>
+<path d="M590 275H800" class="connector"/><text x="700" y="263" text-anchor="middle" class="small">Ya</text>
+<path d="M1010 276H1085V385H1150" class="connector"/>
+<path d="M1210 375H1240V275H1270" class="connector"/><text x="1242" y="365" text-anchor="middle" class="small">Tidak / minta jadwal baru</text>
+<path d="M1475 275H1525V225H375V210" class="connector"/>
+<path d="M1210 395H1495V455" class="connector"/><text x="1360" y="380" text-anchor="middle" class="small">Ya — booking diteruskan</text>
+<text x="60" y="548" class="note">Prasyarat: siswa menautkan akun orang tua dengan kode. Jika belum tertaut atau slot tidak valid, sistem tidak membuat booking.</text>
+
+<text x="60" y="604" class="panel-title">2. Keputusan tutor dan koordinasi pertemuan</text>
+<rect x="55" y="625" width="1490" height="100" rx="10" class="lane-student"/><rect x="55" y="625" width="150" height="100" rx="10" fill="#c7eadc"/><text x="130" y="675" text-anchor="middle" dominant-baseline="central" class="lane-title">SISWA</text>
+<rect x="55" y="725" width="1490" height="110" rx="10" class="lane-tutor"/><rect x="55" y="725" width="150" height="110" rx="10" fill="#c7eadc"/><text x="130" y="780" text-anchor="middle" dominant-baseline="central" class="lane-title">TUTOR</text>
+<rect x="55" y="835" width="1490" height="100" rx="10" class="lane-system"/><rect x="55" y="835" width="150" height="100" rx="10" fill="#cfe2f5"/><text x="130" y="885" text-anchor="middle" dominant-baseline="central" class="lane-title">TUTORTEMU</text>
+<circle cx="245" cy="675" r="18" class="outline"/><text x="245" y="706" text-anchor="middle" class="small">Approved</text>
+<polygon points="390,755 420,785 390,815 360,785" class="gateway"/><text x="390" y="827" text-anchor="middle" class="gateway-label">Tutor menerima?</text>
+<rect x="485" y="845" width="205" height="58" rx="9" class="task-system"/><text x="587" y="874" text-anchor="middle" dominant-baseline="central" class="node"><tspan x="587">Set REJECTED</tspan><tspan x="587" dy="18">&amp; lepaskan slot</tspan></text>
+<rect x="485" y="755" width="205" height="58" rx="9" class="task-system"/><text x="587" y="784" text-anchor="middle" dominant-baseline="central" class="node"><tspan x="587">Set ACCEPTED</tspan><tspan x="587" dy="18">&amp; kunci slot</tspan></text>
+<rect x="760" y="750" width="240" height="65" rx="9" fill="#fff" stroke="#0f6e56" stroke-width="2"/><text x="880" y="780" text-anchor="middle" dominant-baseline="central" class="node"><tspan x="880">Sepakati waktu &amp; lokasi</tspan><tspan x="880" dy="18">melalui WhatsApp</tspan></text>
+<rect x="1070" y="750" width="240" height="65" rx="9" fill="#fff" stroke="#0f6e56" stroke-width="2"/><text x="1190" y="780" text-anchor="middle" dominant-baseline="central" class="node"><tspan x="1190">Tutor tandai COMPLETED</tspan><tspan x="1190" dy="18">setelah slot berakhir</tspan></text>
+<circle cx="750" cy="875" r="20" class="end-event"/><circle cx="750" cy="875" r="14" fill="none" stroke="#30443d" stroke-width="1.5"/><text x="750" y="908" text-anchor="middle" class="small">Ditolak</text>
+<circle cx="1400" cy="785" r="20" class="end-event"/><circle cx="1400" cy="785" r="14" fill="none" stroke="#30443d" stroke-width="1.5"/><text x="1400" y="818" text-anchor="middle" class="small">Sesi selesai</text>
+<path d="M263 675H310V785H360" class="connector"/>
+<path d="M420 785H455V784H485" class="connector"/><text x="448" y="771" text-anchor="middle" class="small">Ya</text>
+<path d="M420 785H445V875H485" class="connector"/><text x="448" y="854" text-anchor="middle" class="small">Tidak</text>
+<path d="M690 874H730" class="connector"/>
+<path d="M690 784H760" class="connector"/>
+<path d="M1000 782H1070" class="connector"/>
+<path d="M1310 782H1380" class="connector"/>
+<text x="60" y="978" class="note">Nomor WhatsApp siswa dan tutor tersedia setelah booking diterima. Aplikasi tidak mengirim pesan otomatis.</text>
+</svg>
