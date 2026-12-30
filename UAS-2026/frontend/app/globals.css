@@ -1,0 +1,13 @@
+﻿@import "tailwindcss";
+
+@theme {
+  --color-ink: #18312d;
+  --color-pine: #176c56;
+  --color-mint: #e8f4ee;
+  --color-paper: #f7f9f6;
+  --color-muted: #526b63;
+  --color-line: #dce6e0;
+}
+body { background: var(--color-paper); color: var(--color-ink); font-family: Arial, sans-serif; }
+button:not(:disabled) { cursor: pointer; }
+:focus-visible { outline: 3px solid #25896c; outline-offset: 3px; }

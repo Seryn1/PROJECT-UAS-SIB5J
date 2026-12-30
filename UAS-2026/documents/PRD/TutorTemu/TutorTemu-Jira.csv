@@ -1,0 +1,547 @@
+﻿Summary,Description,Issue Type,Labels
+[PRD-01] Registrasi akun,"Pengguna Siswa, tutor dan wali
+Halaman /register
+BPMN 01
+Dependensi Mandiri
+
+Tujuan
+
+Pengguna baru perlu masuk ke dasbor yang sesuai tanpa meminta admin membuatkan akun.
+
+Alur pengguna
+
+Pilih peran dan isi identitas → Kirim data serta konfirmasi sandi → Sistem membuat akun dan membuka dasbor
+
+Kebutuhan dan aturan bisnis
+
+PRD-01-FR-01 Nama minimal dua karakter, email valid dan unik tanpa membedakan kapital. Sandi minimal delapan karakter dan harus sama dengan konfirmasi.
+
+PRD-01-FR-02 Simpan hash sandi. Buat profil awal untuk siswa atau tutor dalam transaksi yang sama. Pendaftaran admin tidak tersedia.
+
+Kriteria penerimaan
+
+PRD-01-AC-01 Daftar sebagai tutor dengan data baru → satu akun, satu profil tutor dan sesi aktif terbentuk.
+
+PRD-01-AC-02 Gunakan kapital berbeda pada email yang sudah terdaftar → pendaftaran ditolak tanpa profil tambahan.
+
+PRD-01-AC-03 Kirim peran ADMIN atau sandi berbeda dari konfirmasi → akun tidak dibuat.
+
+Batasan dan catatan revisi
+
+Pembuatan admin dilakukan di luar formulir publik.
+
+Tabel dan referensi aplikasi lama
+
+users, sessions, student_profiles, tutor_profiles
+
+registerAction
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+"[PRD-02] Login, sesi dan logout","Pengguna Semua peran
+Halaman /login, /login/[role]
+BPMN 01
+Dependensi Mandiri
+
+Tujuan
+
+Pengguna perlu mengakses ruang kerja sesuai peran dan menutup akses saat memakai perangkat bersama.
+
+Alur pengguna
+
+Pilih portal → Masukkan email dan sandi → Buka dasbor sesuai peran → Keluar dari akun
+
+Kebutuhan dan aturan bisnis
+
+PRD-02-FR-01 Periksa sandi, status aktif dan kecocokan peran portal di server. Gunakan pesan umum jika kredensial salah.
+
+PRD-02-FR-02 Periksa sesi dan peran pada halaman terlindungi serta setiap aksi. Logout menghapus sesi yang sedang dipakai.
+
+Kriteria penerimaan
+
+PRD-02-AC-01 Masuk sebagai siswa melalui portal siswa → dasbor siswa terbuka.
+
+PRD-02-AC-02 Gunakan akun siswa di portal admin → akses ditolak dan sesi admin tidak terbentuk.
+
+PRD-02-AC-03 Keluar lalu buka ulang halaman terlindungi → pengguna harus masuk kembali.
+
+Batasan dan catatan revisi
+
+Pemulihan sandi dan login sosial belum termasuk cakupan.
+
+Tabel dan referensi aplikasi lama
+
+users, sessions
+
+loginAction, logoutAction, requireUser
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-03] Profil dan area belajar siswa,"Pengguna Siswa
+Halaman /student
+BPMN 04
+Dependensi PRD-02
+
+Tujuan
+
+Siswa perlu menyimpan area pencarian tanpa memublikasikan alamat rumah.
+
+Alur pengguna
+
+Buka profil di dasbor → Isi kota, kecamatan, alamat dan kontak → Simpan lalu buka pencarian
+
+Kebutuhan dan aturan bisnis
+
+PRD-03-FR-01 Ambil ID siswa dari sesi. Simpan satu profil per akun. Kota dan kecamatan maksimal 80 karakter masing-masing, alamat maksimal 240 karakter.
+
+PRD-03-FR-02 Nomor WhatsApp opsional. Jika diisi, gunakan format yang didukung formulir. Alamat lengkap tidak tampil di katalog.
+
+Kriteria penerimaan
+
+PRD-03-AC-01 Simpan area lalu buka katalog tanpa parameter lokasi → area profil menjadi nilai awal.
+
+PRD-03-AC-02 Ubah kecamatan dan simpan dua kali → tetap hanya ada satu profil dengan nilai terbaru.
+
+PRD-03-AC-03 Masukkan huruf pada nomor WhatsApp → tampil pesan kesalahan dan profil lama tetap tersimpan.
+
+Batasan dan catatan revisi
+
+Pencarian memakai teks area. Aplikasi tidak menentukan jarak GPS.
+
+Tabel dan referensi aplikasi lama
+
+users, student_profiles
+
+saveStudentProfileAction, getStudentProfile
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-04] Profil tutor dan mata pelajaran,"Pengguna Tutor
+Halaman /tutor/profile
+BPMN 02
+Dependensi PRD-02
+
+Tujuan
+
+Tutor perlu menjelaskan kompetensi, area layanan dan biaya agar siswa dapat membandingkan pilihan.
+
+Alur pengguna
+
+Lengkapi profil dan pengalaman → Pilih pelajaran aktif → Isi tarif, durasi dan area → Simpan
+
+Kebutuhan dan aturan bisnis
+
+PRD-04-FR-01 Tarif per sesi berupa bilangan bulat positif. Durasi 15–240 menit dan pengalaman 0–60 tahun. Nomor WhatsApp opsional.
+
+PRD-04-FR-02 Simpan profil dan penggantian daftar pelajaran secara atomik. Sertakan pendidikan, riwayat, keterampilan, prestasi, sertifikasi dan gaya mengajar bila tersedia.
+
+Kriteria penerimaan
+
+PRD-04-AC-01 Simpan dua pelajaran aktif → kedua relasi muncul setelah halaman dimuat ulang.
+
+PRD-04-AC-02 Masukkan tarif nol atau durasi 14 menit → perubahan ditolak.
+
+PRD-04-AC-03 Ganti pilihan pelajaran → relasi lama yang dilepas tidak lagi tercantum di profil.
+
+Batasan dan catatan revisi
+
+Jika pelajaran dilepas, perlu keputusan apakah slot lama untuk pelajaran itu otomatis dinonaktifkan.
+
+Tabel dan referensi aplikasi lama
+
+users, tutor_profiles, tutor_subjects, subjects
+
+saveProfileAction, getTutorProfile
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-05] Pengelolaan slot mengajar,"Pengguna Tutor
+Halaman /tutor/schedule
+BPMN 02
+Dependensi PRD-04
+
+Tujuan
+
+Tutor perlu menyediakan waktu mengajar yang tidak bertabrakan dan melindungi jadwal yang sudah dipesan.
+
+Alur pengguna
+
+Pilih pelajaran dan mode → Tentukan waktu mulai serta selesai → Simpan slot → Kelola status aktif
+
+Kebutuhan dan aturan bisnis
+
+PRD-05-FR-01 Slot baru harus dimulai pada masa depan, berakhir setelah mulai dan terkait pelajaran tutor. Mode ONLINE atau OFFLINE.
+
+PRD-05-FR-02 Tolak bentrok dengan slot aktif milik tutor yang sama. Hanya pemilik boleh mengubah status dan slot dengan pesanan aktif tidak dapat dinonaktifkan.
+
+Kriteria penerimaan
+
+PRD-05-AC-01 Tambahkan slot 09.00–10.00 pada hari mendatang → slot tersedia.
+
+PRD-05-AC-02 Tambahkan 09.30–10.30 pada hari yang sama → ditolak. Slot 10.00–11.00 boleh bersebelahan.
+
+PRD-05-AC-03 Nonaktifkan slot dengan pesanan PENDING atau ACCEPTED → status slot tetap.
+
+Batasan dan catatan revisi
+
+Celah implementasi: aktivasi ulang belum memeriksa ulang bentrok waktu. Terapkan pemeriksaan yang sama seperti saat membuat slot.
+
+Tabel dan referensi aplikasi lama
+
+users, tutor_subjects, availability_slots, bookings
+
+createSlotAction, toggleSlotAction
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-06] Pencarian dan detail tutor,"Pengguna Pengunjung dan siswa
+Halaman /, /tutors/[id]
+BPMN 04
+Dependensi PRD-03, PRD-04, PRD-05
+
+Tujuan
+
+Siswa perlu menemukan tutor yang sesuai pelajaran, area, biaya dan waktu sebelum mengajukan sesi.
+
+Alur pengguna
+
+Buka katalog → Gunakan filter siswa → Buka profil tutor → Tinjau slot tersedia
+
+Kebutuhan dan aturan bisnis
+
+PRD-06-FR-01 Katalog memuat tutor dan profil aktif dengan pelajaran aktif. Siswa dapat mencari nama, bio atau pelajaran serta menyaring kota, kecamatan, tarif, hari dan waktu.
+
+PRD-06-FR-02 Tarif per jam = tarif sesi × 60 / durasi menit. Filter waktu memakai jam mulai lokal. Detail hanya menawarkan slot aktif mendatang yang bebas dari PENDING dan ACCEPTED.
+
+Kriteria penerimaan
+
+PRD-06-AC-01 Cari tutor bertarif Rp75.000 per 90 menit → masuk rentang Rp50.000–100.000 per jam.
+
+PRD-06-AC-02 Buka detail setelah slot dipesan → slot tersebut tidak tersedia lagi.
+
+PRD-06-AC-03 Cari kata yang tidak cocok → tampil keadaan kosong dan pengguna dapat mengubah filter.
+
+Batasan dan catatan revisi
+
+Dua rentang tarif mencakup Rp100.000. Filter hari dan pelajaran saat ini dapat cocok pada slot berbeda. Putuskan batas dan aturan kombinasi sebelum revisi pencarian.
+
+Tabel dan referensi aplikasi lama
+
+users, tutor_profiles, tutor_subjects, subjects, availability_slots, bookings, student_profiles
+
+findTutors, getTutor, getTutorSlots
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-07] Penautan siswa dengan wali,"Pengguna Siswa dan wali
+Halaman /student, /parent
+BPMN 03
+Dependensi PRD-02
+
+Tujuan
+
+Wali perlu mengawasi permintaan anak yang benar tanpa mendapat akses ke akun siswa lain.
+
+Alur pengguna
+
+Siswa membuat kode → Bagikan kode secara privat → Wali memasukkan kode → Sistem menautkan kedua akun
+
+Kebutuhan dan aturan bisnis
+
+PRD-07-FR-01 Simpan hash kode terbaru selama 24 jam. Normalisasi huruf, spasi dan tanda hubung sebelum verifikasi. Hapus kode setelah berhasil.
+
+PRD-07-FR-02 Hanya satu wali per siswa. Wali dapat menaungi beberapa siswa. Penautan tidak otomatis membuat pesanan.
+
+Kriteria penerimaan
+
+PRD-07-AC-01 Masukkan kode valid dengan variasi kapital atau spasi → siswa muncul di dasbor wali.
+
+PRD-07-AC-02 Gunakan kembali kode atau kirim kode saat masa berlaku habis → tautan baru tidak terbentuk.
+
+PRD-07-AC-03 Coba tautkan siswa yang sama ke wali lain → tautan awal tetap berlaku.
+
+Batasan dan catatan revisi
+
+Pemindahan wali dan pemutusan tautan membutuhkan kebijakan terpisah.
+
+Tabel dan referensi aplikasi lama
+
+users, guardian_codes, guardian_links
+
+issueGuardianCode, redeemGuardianCode
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-08] Pengajuan sesi belajar,"Pengguna Siswa
+Halaman /tutors/[id], /student
+BPMN 04
+Dependensi PRD-06, PRD-07
+
+Tujuan
+
+Siswa perlu memesan waktu yang tersedia dengan harga yang dapat ditelusuri dan persetujuan wali.
+
+Alur pengguna
+
+Pilih slot dan isi catatan → Kirim pengajuan → Sistem memeriksa ulang data → Wali menerima pemberitahuan
+
+Kebutuhan dan aturan bisnis
+
+PRD-08-FR-01 Ambil siswa dari sesi serta tutor, pelajaran dan tarif dari data slot dan profil. Pastikan akun dan profil tutor aktif, jadwal valid, pelajaran cocok dan wali tertaut.
+
+PRD-08-FR-02 Dalam satu transaksi periksa pesanan aktif, simpan harga saat pemesanan dan PENDING / WAITING, lalu catat notifikasi wali. Indeks unik menjaga satu pesanan aktif per slot.
+
+Kriteria penerimaan
+
+PRD-08-AC-01 Ajukan tanpa wali → tidak ada pesanan dan siswa diarahkan untuk menautkan akun.
+
+PRD-08-AC-02 Ajukan slot yang sama dari dua akun → maksimum satu pesanan aktif tersimpan.
+
+PRD-08-AC-03 Ubah tarif setelah pengajuan → price_at_booking pesanan lama tidak berubah.
+
+Batasan dan catatan revisi
+
+Batas waktu otomatis untuk permintaan yang belum dijawab belum ditentukan.
+
+Tabel dan referensi aplikasi lama
+
+users, tutor_profiles, tutor_subjects, availability_slots, guardian_links, bookings, notifications
+
+createBookingAction
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-09] Riwayat dan pembatalan siswa,"Pengguna Siswa
+Halaman /student
+BPMN 05, 06
+Dependensi PRD-08
+
+Tujuan
+
+Siswa perlu mengetahui perkembangan permintaan dan membatalkan pesanan yang belum diterima tutor.
+
+Alur pengguna
+
+Buka riwayat terbaru → Periksa status wali dan tutor → Pilih batal jika masih menunggu → Periksa hasil
+
+Kebutuhan dan aturan bisnis
+
+PRD-09-FR-01 Batasi riwayat pada akun yang masuk. Tampilkan pelajaran, tutor, jadwal dan status. Pembatalan hanya untuk pemilik selama PENDING.
+
+PRD-09-FR-02 Ubah status menjadi CANCELLED tanpa menghapus riwayat. Slot kembali dapat dipilih bila masih aktif dan mendatang.
+
+Kriteria penerimaan
+
+PRD-09-AC-01 Batalkan saat WAITING → pesanan menjadi CANCELLED.
+
+PRD-09-AC-02 Batalkan setelah APPROVED tetapi sebelum tutor menerima → pembatalan berhasil.
+
+PRD-09-AC-03 Batalkan pesanan ACCEPTED atau milik siswa lain → tidak ada perubahan.
+
+Batasan dan catatan revisi
+
+Pembatalan oleh siswa setelah tutor menerima berada di luar cakupan.
+
+Tabel dan referensi aplikasi lama
+
+bookings, users, subjects, availability_slots, tutor_profiles
+
+getStudentBookings, cancelBookingAction
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-10] Persetujuan dan jadwal ulang wali,"Pengguna Wali tertaut
+Halaman /parent
+BPMN 05, 07
+Dependensi PRD-07, PRD-08
+
+Tujuan
+
+Wali perlu meninjau permintaan anak dan meminta waktu lain tanpa menimpa riwayat.
+
+Alur pengguna
+
+Pilih permintaan anak → Tinjau tutor dan jadwal → Setujui, tolak atau minta jadwal ulang → Siswa menerima pemberitahuan
+
+Kebutuhan dan aturan bisnis
+
+PRD-10-FR-01 Saat PENDING / WAITING, setuju menghasilkan PENDING / APPROVED. Tolak menghasilkan CANCELLED / DECLINED dengan reschedule_requested = 0.
+
+PRD-10-FR-02 Jadwal ulang hanya dari PENDING / WAITING atau ACCEPTED / APPROVED. Simpan CANCELLED / DECLINED dengan penanda 1. Siswa mengajukan slot baru.
+
+Kriteria penerimaan
+
+PRD-10-AC-01 Setujui sekali → tutor boleh memutuskan. Keputusan kedua saat PENDING / APPROVED ditolak.
+
+PRD-10-AC-02 Minta jadwal ulang setelah diterima → pesanan lama batal dan siswa mendapat permintaan memilih slot baru.
+
+PRD-10-AC-03 Wali tanpa tautan mengirim keputusan → status dan notifikasi tidak berubah.
+
+Batasan dan catatan revisi
+
+Wali tidak mengganti tarif, tutor atau slot secara langsung.
+
+Tabel dan referensi aplikasi lama
+
+guardian_links, bookings, notifications
+
+guardianDecisionAction, getParentBookings
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-11] Keputusan tutor,"Pengguna Tutor pemilik pesanan
+Halaman /tutor
+BPMN 06
+Dependensi PRD-10
+
+Tujuan
+
+Tutor perlu membedakan permintaan yang masih menunggu wali dari permintaan yang sudah dapat diputuskan.
+
+Alur pengguna
+
+Buka daftar pesanan → Periksa persetujuan wali → Terima atau tolak → Tinjau status terbaru
+
+Kebutuhan dan aturan bisnis
+
+PRD-11-FR-01 Pesanan WAITING terlihat dengan penjelasan dan tanpa tombol keputusan. Pengajuan baru hanya dapat diputuskan dalam PENDING / APPROVED.
+
+PRD-11-FR-02 Menerima menyimpan ACCEPTED dan tetap menahan slot. Menolak menyimpan REJECTED dan melepas slot. Periksa ulang kepemilikan dan status saat menyimpan.
+
+Kriteria penerimaan
+
+PRD-11-AC-01 Buka pesanan WAITING → permintaan terlihat tetapi tindakan ditolak di server.
+
+PRD-11-AC-02 Terima pesanan yang disetujui → ACCEPTED dan slot tidak muncul di pencarian.
+
+PRD-11-AC-03 Tolak permintaan yang sudah dibatalkan siswa → status tetap CANCELLED.
+
+Batasan dan catatan revisi
+
+NOT_REQUIRED hanya untuk kompatibilitas data lama. Kebijakan keputusan tutor sesudah jam mulai masih terbuka.
+
+Tabel dan referensi aplikasi lama
+
+users, bookings, availability_slots, subjects
+
+getTutorBookings, tutorBookingAction
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-12] Koordinasi dan penyelesaian sesi,"Pengguna Siswa, tutor dan wali
+Halaman /student, /tutor, /parent
+BPMN 07
+Dependensi PRD-11
+
+Tujuan
+
+Peserta perlu berkoordinasi setelah sesi diterima dan mencatat penyelesaian pada waktu yang benar.
+
+Alur pengguna
+
+Buka sesi diterima → Gunakan kontak jika tersedia → Jalankan sesi → Tutor menandai selesai
+
+Kebutuhan dan aturan bisnis
+
+PRD-12-FR-01 Untuk pesanan baru, kontak pihak terkait tersedia pada ACCEPTED / APPROVED. Koordinasi WhatsApp dilakukan pengguna sendiri.
+
+PRD-12-FR-02 Hanya tutor pemilik dapat menyelesaikan pesanan ACCEPTED saat waktu server mencapai atau melewati ends_at. Simpan COMPLETED tanpa menghapus riwayat.
+
+Kriteria penerimaan
+
+PRD-12-AC-01 Saat PENDING → kontak lawan transaksi tidak muncul pada riwayat.
+
+PRD-12-AC-02 Tutor menekan selesai sebelum ends_at → ditolak dan status tetap ACCEPTED.
+
+PRD-12-AC-03 Tutor pemilik menyelesaikan tepat saat ends_at → status COMPLETED. Pengulangan tidak mengubah hasil.
+
+Batasan dan catatan revisi
+
+Tidak ada pelacakan kehadiran, PIN sesi atau pesan WhatsApp otomatis dalam cakupan ini.
+
+Tabel dan referensi aplikasi lama
+
+bookings, availability_slots, guardian_links, student_profiles, tutor_profiles
+
+tutorBookingAction, Booking.complete
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-13] Notifikasi dalam aplikasi,"Pengguna Siswa dan wali
+Halaman /student, /parent
+BPMN 04, 05, 07
+Dependensi PRD-08, PRD-10
+
+Tujuan
+
+Wali perlu mengetahui pengajuan baru dan siswa perlu mengetahui keputusan wali tanpa membuka setiap pesanan.
+
+Alur pengguna
+
+Buka dasbor → Baca pemberitahuan terbaru → Periksa status pesanan terkait
+
+Kebutuhan dan aturan bisnis
+
+PRD-13-FR-01 Batasi hasil menurut penerima. Tampilkan maksimal 12 pemberitahuan untuk wali dan 8 untuk siswa, terbaru lebih dahulu.
+
+PRD-13-FR-02 Jika permintaan anak masih WAITING tanpa catatan notifikasi, tampilkan pemberitahuan pengganti pada dasbor wali tanpa menggandakan catatan yang sudah ada.
+
+Kriteria penerimaan
+
+PRD-13-AC-01 Pengajuan baru → wali tertaut mendapat pemberitahuan dan wali lain tidak.
+
+PRD-13-AC-02 Wali meminta jadwal baru → siswa menerima pemberitahuan yang berbeda dari penolakan biasa.
+
+PRD-13-AC-03 Ada sembilan pemberitahuan siswa → hanya delapan terbaru yang tampil.
+
+Batasan dan catatan revisi
+
+Pengingat mulai dan selesai sesi, email serta notifikasi eksternal tidak termasuk.
+
+Tabel dan referensi aplikasi lama
+
+notifications, bookings, guardian_links
+
+getParentNotifications, getStudentNotifications
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu
+[PRD-14] Pengawasan dan status akun,"Pengguna Admin
+Halaman /admin
+BPMN 08
+Dependensi PRD-02
+
+Tujuan
+
+Admin perlu memantau aktivitas dan membatasi akses akun bermasalah tanpa menghapus riwayat.
+
+Alur pengguna
+
+Masuk melalui portal admin → Periksa ringkasan dan daftar akun → Pilih akun non-admin → Ubah status
+
+Kebutuhan dan aturan bisnis
+
+PRD-14-FR-01 Tampilkan jumlah pengguna, siswa, tutor, wali dan pesanan. Sertakan peran, jumlah pesanan terkait dan anak tertaut bila ada.
+
+PRD-14-FR-02 Hanya admin dapat mengubah status akun non-admin. Selaraskan status profil tutor. Akun nonaktif gagal pada pemeriksaan sesi berikutnya.
+
+Kriteria penerimaan
+
+PRD-14-AC-01 Nonaktifkan tutor → profil keluar dari katalog dan akses terlindungi ditolak.
+
+PRD-14-AC-02 Aktifkan kembali akun → pengguna dapat masuk dengan kredensial valid.
+
+PRD-14-AC-03 Coba ubah akun admin atau kirim aksi sebagai siswa → status target tidak berubah.
+
+Batasan dan catatan revisi
+
+Penonaktifan tidak otomatis menyelesaikan atau membatalkan pesanan yang masih berjalan.
+
+Tabel dan referensi aplikasi lama
+
+users, bookings, guardian_links, tutor_profiles
+
+getAdminUsers, getAdminSummary, setAccountActiveAction
+
+Implementasi UAS-2026
+Gunakan Next.js di frontend dan NestJS di backend. Fungsi pada aplikasi lama merupakan referensi perilaku. Uji ketiga kriteria penerimaan dan catat hasilnya.",Task,TutorTemu

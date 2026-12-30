@@ -1,0 +1,106 @@
+erDiagram
+    direction LR
+    availability_slots {
+        TEXT id PK
+        TEXT tutor_id FK
+        TEXT subject_id FK
+        TEXT starts_at
+        TEXT ends_at
+        TEXT mode
+        INTEGER is_active
+    }
+    bookings {
+        TEXT id PK
+        TEXT student_id FK
+        TEXT tutor_id FK
+        TEXT subject_id FK
+        TEXT slot_id FK
+        INTEGER price_at_booking
+        TEXT note
+        TEXT status
+        TEXT guardian_status
+        TEXT created_at
+        TEXT updated_at
+        INTEGER reschedule_requested
+    }
+    guardian_codes {
+        TEXT student_id PK, FK
+        TEXT code_hash UK
+        TEXT expires_at
+    }
+    guardian_links {
+        TEXT parent_id PK, FK
+        TEXT student_id PK, FK
+        TEXT linked_at
+    }
+    notifications {
+        TEXT id PK
+        TEXT user_id FK
+        TEXT booking_id FK
+        TEXT message
+        TEXT created_at
+        TEXT read_at
+    }
+    sessions {
+        TEXT token_hash PK
+        TEXT user_id FK
+        TEXT expires_at
+    }
+    student_profiles {
+        TEXT user_id PK, FK
+        TEXT city
+        TEXT area
+        TEXT address
+        TEXT whatsapp
+    }
+    subjects {
+        TEXT id PK
+        TEXT name UK
+        INTEGER is_active
+    }
+    tutor_profiles {
+        TEXT user_id PK, FK
+        TEXT bio
+        INTEGER price_per_session
+        INTEGER duration_minutes
+        INTEGER is_active
+        TEXT education
+        INTEGER experience_years
+        TEXT teaching_style
+        TEXT city
+        TEXT area
+        TEXT whatsapp
+        TEXT experience_details
+        TEXT skills
+        TEXT achievements
+        TEXT certifications
+    }
+    tutor_subjects {
+        TEXT tutor_id PK, FK
+        TEXT subject_id PK, FK
+    }
+    users {
+        TEXT id PK
+        TEXT name
+        TEXT email UK
+        TEXT password_hash
+        TEXT role
+        INTEGER is_active
+        TEXT created_at
+    }
+    users ||..o{ availability_slots : "tutor_id"
+    subjects ||..o{ availability_slots : "subject_id"
+    users ||..o{ bookings : "student_id"
+    users ||..o{ bookings : "tutor_id"
+    subjects ||..o{ bookings : "subject_id"
+    availability_slots ||..o{ bookings : "slot_id"
+    users ||--o| guardian_codes : "student_id"
+    users ||--o{ guardian_links : "parent_id"
+    users ||--o| guardian_links : "student_id"
+    users ||..o{ notifications : "user_id"
+    bookings ||..o{ notifications : "booking_id"
+    users ||..o{ sessions : "user_id"
+    users ||--o| student_profiles : "user_id"
+    users ||--o| tutor_profiles : "user_id"
+    users ||--o{ tutor_subjects : "tutor_id"
+    subjects ||--o{ tutor_subjects : "subject_id"

@@ -1,0 +1,242 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions1" targetNamespace="urn:tutortemu">
+  <bpmn:process id="Process1" name="Pengajuan sesi belajar" isExecutable="false">
+    <bpmn:startEvent id="start" name="Mulai">
+      <bpmn:outgoing>Flow0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="choose" name="Siswa memilih tutor, mata pelajaran dan slot lalu mengajukan sesi">
+      <bpmn:incoming>Flow0</bpmn:incoming>
+      <bpmn:outgoing>Flow1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="check" name="Sistem memeriksa slot, tutor dan mata pelajaran">
+      <bpmn:incoming>Flow1</bpmn:incoming>
+      <bpmn:outgoing>Flow2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="valid" name="">
+      <bpmn:incoming>Flow2</bpmn:incoming>
+      <bpmn:outgoing>Flow3</bpmn:outgoing>
+      <bpmn:outgoing>Flow9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="link" name="Sistem memeriksa tautan wali">
+      <bpmn:incoming>Flow3</bpmn:incoming>
+      <bpmn:outgoing>Flow4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="linked" name="">
+      <bpmn:incoming>Flow4</bpmn:incoming>
+      <bpmn:outgoing>Flow5</bpmn:outgoing>
+      <bpmn:outgoing>Flow11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="lock" name="Sistem memeriksa ulang pemesanan aktif dalam transaksi">
+      <bpmn:incoming>Flow5</bpmn:incoming>
+      <bpmn:outgoing>Flow6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="free" name="">
+      <bpmn:incoming>Flow6</bpmn:incoming>
+      <bpmn:outgoing>Flow7</bpmn:outgoing>
+      <bpmn:outgoing>Flow16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="save" name="Sistem menyimpan tarif dan PENDING / WAITING serta memberi tahu wali">
+      <bpmn:incoming>Flow7</bpmn:incoming>
+      <bpmn:outgoing>Flow8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="endOK" name="Lanjut ke proses 02">
+      <bpmn:incoming>Flow8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="invalid" name="Sistem menolak pengajuan dan meminta pilihan lain">
+      <bpmn:incoming>Flow9</bpmn:incoming>
+      <bpmn:outgoing>Flow10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="endinvalid" name="Pilih ulang di 01">
+      <bpmn:incoming>Flow10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="invite" name="Siswa membuat kode dan wali memasukkannya dalam 24 jam">
+      <bpmn:incoming>Flow11</bpmn:incoming>
+      <bpmn:outgoing>Flow12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="verify" name="Sistem memeriksa kode sekali pakai dan tautan siswa">
+      <bpmn:incoming>Flow12</bpmn:incoming>
+      <bpmn:outgoing>Flow13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="code" name="">
+      <bpmn:incoming>Flow13</bpmn:incoming>
+      <bpmn:outgoing>Flow14</bpmn:outgoing>
+      <bpmn:outgoing>Flow18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="bind" name="Sistem menautkan wali dengan siswa">
+      <bpmn:incoming>Flow14</bpmn:incoming>
+      <bpmn:outgoing>Flow15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="endBind" name="Ajukan ulang di 01">
+      <bpmn:incoming>Flow15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="busy" name="Sistem menolak pemesanan ganda">
+      <bpmn:incoming>Flow16</bpmn:incoming>
+      <bpmn:outgoing>Flow17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="endbusy" name="Pilih ulang di 01">
+      <bpmn:incoming>Flow17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="endInvalid" name="Cek kode">
+      <bpmn:incoming>Flow18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow0" sourceRef="start" targetRef="choose" name="" />
+    <bpmn:sequenceFlow id="Flow1" sourceRef="choose" targetRef="check" name="" />
+    <bpmn:sequenceFlow id="Flow2" sourceRef="check" targetRef="valid" name="" />
+    <bpmn:sequenceFlow id="Flow3" sourceRef="valid" targetRef="link" name="Valid" />
+    <bpmn:sequenceFlow id="Flow4" sourceRef="link" targetRef="linked" name="" />
+    <bpmn:sequenceFlow id="Flow5" sourceRef="linked" targetRef="lock" name="Tertaut" />
+    <bpmn:sequenceFlow id="Flow6" sourceRef="lock" targetRef="free" name="" />
+    <bpmn:sequenceFlow id="Flow7" sourceRef="free" targetRef="save" name="Tersedia" />
+    <bpmn:sequenceFlow id="Flow8" sourceRef="save" targetRef="endOK" name="" />
+    <bpmn:sequenceFlow id="Flow9" sourceRef="valid" targetRef="invalid" name="Tidak valid" />
+    <bpmn:sequenceFlow id="Flow10" sourceRef="invalid" targetRef="endinvalid" name="" />
+    <bpmn:sequenceFlow id="Flow11" sourceRef="linked" targetRef="invite" name="Belum" />
+    <bpmn:sequenceFlow id="Flow12" sourceRef="invite" targetRef="verify" name="" />
+    <bpmn:sequenceFlow id="Flow13" sourceRef="verify" targetRef="code" name="" />
+    <bpmn:sequenceFlow id="Flow14" sourceRef="code" targetRef="bind" name="Valid" />
+    <bpmn:sequenceFlow id="Flow15" sourceRef="bind" targetRef="endBind" name="" />
+    <bpmn:sequenceFlow id="Flow16" sourceRef="free" targetRef="busy" name="Terisi" />
+    <bpmn:sequenceFlow id="Flow17" sourceRef="busy" targetRef="endbusy" name="" />
+    <bpmn:sequenceFlow id="Flow18" sourceRef="code" targetRef="endInvalid" name="Gagal" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Process1">
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="365.0" y="122.0" width="30" height="30" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="choose_di" bpmnElement="choose">
+        <dc:Bounds x="288.0" y="191.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="check_di" bpmnElement="check">
+        <dc:Bounds x="288.0" y="272.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="valid_di" bpmnElement="valid" isMarkerVisible="true">
+        <dc:Bounds x="360.0" y="360.0" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="link_di" bpmnElement="link">
+        <dc:Bounds x="288.0" y="434.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="linked_di" bpmnElement="linked" isMarkerVisible="true">
+        <dc:Bounds x="360.0" y="522.0" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lock_di" bpmnElement="lock">
+        <dc:Bounds x="288.0" y="596.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="free_di" bpmnElement="free" isMarkerVisible="true">
+        <dc:Bounds x="360.0" y="684.0" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="save_di" bpmnElement="save">
+        <dc:Bounds x="288.0" y="758.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endOK_di" bpmnElement="endOK">
+        <dc:Bounds x="365.0" y="851.0" width="30" height="30" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="invalid_di" bpmnElement="invalid">
+        <dc:Bounds x="44.0" y="353.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endinvalid_di" bpmnElement="endinvalid">
+        <dc:Bounds x="121.0" y="446.0" width="30" height="30" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="invite_di" bpmnElement="invite">
+        <dc:Bounds x="532.0" y="515.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="verify_di" bpmnElement="verify">
+        <dc:Bounds x="532.0" y="596.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="code_di" bpmnElement="code" isMarkerVisible="true">
+        <dc:Bounds x="604.0" y="684.0" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="bind_di" bpmnElement="bind">
+        <dc:Bounds x="532.0" y="758.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endBind_di" bpmnElement="endBind">
+        <dc:Bounds x="609.0" y="851.0" width="30" height="30" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="busy_di" bpmnElement="busy">
+        <dc:Bounds x="44.0" y="677.0" width="184" height="54" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endbusy_di" bpmnElement="endbusy">
+        <dc:Bounds x="121.0" y="770.0" width="30" height="30" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endInvalid_di" bpmnElement="endInvalid">
+        <dc:Bounds x="709.04" y="689.0" width="30" height="30" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow0_di" bpmnElement="Flow0">
+        <di:waypoint x="380.0" y="152.0" />
+        <di:waypoint x="380.0" y="191.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow1_di" bpmnElement="Flow1">
+        <di:waypoint x="380.0" y="245.0" />
+        <di:waypoint x="380.0" y="272.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow2_di" bpmnElement="Flow2">
+        <di:waypoint x="380.0" y="326.0" />
+        <di:waypoint x="380.0" y="360.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow3_di" bpmnElement="Flow3">
+        <di:waypoint x="380.0" y="400.0" />
+        <di:waypoint x="380.0" y="434.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow4_di" bpmnElement="Flow4">
+        <di:waypoint x="380.0" y="488.0" />
+        <di:waypoint x="380.0" y="522.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow5_di" bpmnElement="Flow5">
+        <di:waypoint x="380.0" y="562.0" />
+        <di:waypoint x="380.0" y="596.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow6_di" bpmnElement="Flow6">
+        <di:waypoint x="380.0" y="650.0" />
+        <di:waypoint x="380.0" y="684.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow7_di" bpmnElement="Flow7">
+        <di:waypoint x="380.0" y="724.0" />
+        <di:waypoint x="380.0" y="758.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow8_di" bpmnElement="Flow8">
+        <di:waypoint x="380.0" y="812.0" />
+        <di:waypoint x="380.0" y="851.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow9_di" bpmnElement="Flow9">
+        <di:waypoint x="360.0" y="380.0" />
+        <di:waypoint x="228.0" y="380.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow10_di" bpmnElement="Flow10">
+        <di:waypoint x="136.0" y="407.0" />
+        <di:waypoint x="136.0" y="446.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow11_di" bpmnElement="Flow11">
+        <di:waypoint x="400.0" y="542.0" />
+        <di:waypoint x="532.0" y="542.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow12_di" bpmnElement="Flow12">
+        <di:waypoint x="624.0" y="569.0" />
+        <di:waypoint x="624.0" y="596.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow13_di" bpmnElement="Flow13">
+        <di:waypoint x="624.0" y="650.0" />
+        <di:waypoint x="624.0" y="684.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow14_di" bpmnElement="Flow14">
+        <di:waypoint x="624.0" y="724.0" />
+        <di:waypoint x="624.0" y="758.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow15_di" bpmnElement="Flow15">
+        <di:waypoint x="624.0" y="812.0" />
+        <di:waypoint x="624.0" y="851.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow16_di" bpmnElement="Flow16">
+        <di:waypoint x="360.0" y="704.0" />
+        <di:waypoint x="228.0" y="704.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow17_di" bpmnElement="Flow17">
+        <di:waypoint x="136.0" y="731.0" />
+        <di:waypoint x="136.0" y="770.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow18_di" bpmnElement="Flow18">
+        <di:waypoint x="644.0" y="704.0" />
+        <di:waypoint x="709.04" y="704.0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

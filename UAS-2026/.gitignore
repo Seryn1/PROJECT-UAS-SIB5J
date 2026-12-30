@@ -1,0 +1,14 @@
+# Local Git metadata backup and validation tools
+/.git-backup-backend/
+/.bpmn-check/
+# Generated archives and local data
+/*.zip
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+.env.*
+!.env.example
+desktop.ini
+# Unrelated reference document (CakraERP)
+/documents/PRD/prd-feature-dependent-integration-gating.md.pdf

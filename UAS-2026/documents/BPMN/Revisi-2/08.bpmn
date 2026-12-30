@@ -1,0 +1,187 @@
+<?xml version='1.0' encoding='utf-8'?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:c="http://www.omg.org/spec/DD/20100524/DC" xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:i="http://www.omg.org/spec/DD/20100524/DI" id="Defs08" targetNamespace="urn:tutortemu:08">
+  <b:collaboration id="Collab">
+    <b:participant id="Pool" name="TutorTemu" processRef="Process08" />
+  </b:collaboration>
+  <b:process id="Process08" name="Pengelolaan akun oleh admin" isExecutable="false">
+    <b:laneSet id="Roles">
+      <b:lane id="Lane0" name="Admin">
+        <b:flowNodeRef>Start</b:flowNodeRef>
+        <b:flowNodeRef>View</b:flowNodeRef>
+        <b:flowNodeRef>Pick</b:flowNodeRef>
+      </b:lane>
+      <b:lane id="Lane1" name="Sistem">
+        <b:flowNodeRef>Check</b:flowNodeRef>
+        <b:flowNodeRef>Valid</b:flowNodeRef>
+        <b:flowNodeRef>Fail</b:flowNodeRef>
+        <b:flowNodeRef>Save</b:flowNodeRef>
+        <b:flowNodeRef>Role</b:flowNodeRef>
+        <b:flowNodeRef>Update</b:flowNodeRef>
+        <b:flowNodeRef>Done</b:flowNodeRef>
+        <b:flowNodeRef>End</b:flowNodeRef>
+      </b:lane>
+    </b:laneSet>
+    <b:startEvent id="Start" name="Admin masuk">
+      <b:outgoing>F12</b:outgoing>
+    </b:startEvent>
+    <b:userTask id="View" name="Tinjau akun dan pesanan">
+      <b:incoming>F12</b:incoming>
+      <b:outgoing>F13</b:outgoing>
+    </b:userTask>
+    <b:userTask id="Pick" name="Pilih akun dan status aktif">
+      <b:incoming>F13</b:incoming>
+      <b:outgoing>F14</b:outgoing>
+    </b:userTask>
+    <b:serviceTask id="Check" name="Periksa peran dan akun tujuan">
+      <b:incoming>F14</b:incoming>
+      <b:outgoing>F15</b:outgoing>
+    </b:serviceTask>
+    <b:exclusiveGateway id="Valid" name="">
+      <b:incoming>F15</b:incoming>
+      <b:outgoing>F16</b:outgoing>
+      <b:outgoing>F20</b:outgoing>
+    </b:exclusiveGateway>
+    <b:endEvent id="Fail" name="Aksi ditolak">
+      <b:incoming>F20</b:incoming>
+    </b:endEvent>
+    <b:serviceTask id="Save" name="Ubah status akun">
+      <b:incoming>F16</b:incoming>
+      <b:outgoing>F17</b:outgoing>
+    </b:serviceTask>
+    <b:exclusiveGateway id="Role" name="">
+      <b:incoming>F17</b:incoming>
+      <b:outgoing>F18</b:outgoing>
+      <b:outgoing>F21</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="Update" name="Samakan status profil tutor">
+      <b:incoming>F18</b:incoming>
+      <b:outgoing>F19</b:outgoing>
+    </b:serviceTask>
+    <b:endEvent id="Done" name="Profil diperbarui">
+      <b:incoming>F19</b:incoming>
+    </b:endEvent>
+    <b:endEvent id="End" name="Akun diperbarui">
+      <b:incoming>F21</b:incoming>
+    </b:endEvent>
+    <b:sequenceFlow id="F12" name="" sourceRef="Start" targetRef="View" />
+    <b:sequenceFlow id="F13" name="" sourceRef="View" targetRef="Pick" />
+    <b:sequenceFlow id="F14" name="" sourceRef="Pick" targetRef="Check" />
+    <b:sequenceFlow id="F15" name="" sourceRef="Check" targetRef="Valid" />
+    <b:sequenceFlow id="F16" name="Sah" sourceRef="Valid" targetRef="Save" />
+    <b:sequenceFlow id="F17" name="" sourceRef="Save" targetRef="Role" />
+    <b:sequenceFlow id="F18" name="Tutor" sourceRef="Role" targetRef="Update" />
+    <b:sequenceFlow id="F19" name="" sourceRef="Update" targetRef="Done" />
+    <b:sequenceFlow id="F20" name="Gagal" sourceRef="Valid" targetRef="Fail" />
+    <b:sequenceFlow id="F21" name="Lainnya" sourceRef="Role" targetRef="End" />
+  </b:process>
+  <d:BPMNDiagram id="Diagram">
+    <d:BPMNPlane id="Plane" bpmnElement="Collab">
+      <d:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#ffffff">
+        <c:Bounds x="20" y="30" width="1324" height="450" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Lane0_di" bpmnElement="Lane0" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#f2f8fb">
+        <c:Bounds x="50" y="30" width="1294" height="150" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Lane1_di" bpmnElement="Lane1" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#ffffff">
+        <c:Bounds x="50" y="180" width="1294" height="300" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Start_di" bpmnElement="Start" bioc:stroke="#17455d" bioc:fill="#cff4e7">
+        <c:Bounds x="127.0" y="102.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="102.0" y="144.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNShape id="View_di" bpmnElement="View" bioc:stroke="#17455d" bioc:fill="#e4edff">
+        <c:Bounds x="255.0" y="81.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Pick_di" bpmnElement="Pick" bioc:stroke="#17455d" bioc:fill="#e4edff">
+        <c:Bounds x="427.0" y="81.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Check_di" bpmnElement="Check" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="427.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Valid_di" bpmnElement="Valid" isMarkerVisible="true" bioc:stroke="#17455d" bioc:fill="#fff0c2">
+        <c:Bounds x="637.0" y="246.0" width="48" height="48" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Fail_di" bpmnElement="Fail" bioc:stroke="#17455d" bioc:fill="#e2ebf5">
+        <c:Bounds x="643.0" y="402.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="618.0" y="444.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNShape id="Save_di" bpmnElement="Save" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="771.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Role_di" bpmnElement="Role" isMarkerVisible="true" bioc:stroke="#17455d" bioc:fill="#fff0c2">
+        <c:Bounds x="981.0" y="246.0" width="48" height="48" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Update_di" bpmnElement="Update" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="943.0" y="381.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Done_di" bpmnElement="Done" bioc:stroke="#17455d" bioc:fill="#e2ebf5">
+        <c:Bounds x="1159.0" y="402.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="1134.0" y="444.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNShape id="End_di" bpmnElement="End" bioc:stroke="#17455d" bioc:fill="#e2ebf5">
+        <c:Bounds x="1159.0" y="252.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="1134.0" y="294.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNEdge id="F12_di" bpmnElement="F12" bioc:stroke="#315569">
+        <i:waypoint x="163.0" y="120.0" />
+        <i:waypoint x="255.0" y="120.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F13_di" bpmnElement="F13" bioc:stroke="#315569">
+        <i:waypoint x="379.0" y="120.0" />
+        <i:waypoint x="427.0" y="120.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F14_di" bpmnElement="F14" bioc:stroke="#315569">
+        <i:waypoint x="489.0" y="159.0" />
+        <i:waypoint x="489.0" y="231.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F15_di" bpmnElement="F15" bioc:stroke="#315569">
+        <i:waypoint x="551.0" y="270.0" />
+        <i:waypoint x="637.0" y="270.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F16_di" bpmnElement="F16" bioc:stroke="#315569">
+        <i:waypoint x="685.0" y="270.0" />
+        <i:waypoint x="771.0" y="270.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="688.0" y="248.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F17_di" bpmnElement="F17" bioc:stroke="#315569">
+        <i:waypoint x="895.0" y="270.0" />
+        <i:waypoint x="981.0" y="270.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F18_di" bpmnElement="F18" bioc:stroke="#315569">
+        <i:waypoint x="1005.0" y="294.0" />
+        <i:waypoint x="1005.0" y="381.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="1008.0" y="329.5" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F19_di" bpmnElement="F19" bioc:stroke="#315569">
+        <i:waypoint x="1067.0" y="420.0" />
+        <i:waypoint x="1159.0" y="420.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F20_di" bpmnElement="F20" bioc:stroke="#315569">
+        <i:waypoint x="661.0" y="294.0" />
+        <i:waypoint x="661.0" y="402.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="664.0" y="340.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F21_di" bpmnElement="F21" bioc:stroke="#315569">
+        <i:waypoint x="1029.0" y="270.0" />
+        <i:waypoint x="1159.0" y="270.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="1054.0" y="248.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+    </d:BPMNPlane>
+  </d:BPMNDiagram>
+</b:definitions>

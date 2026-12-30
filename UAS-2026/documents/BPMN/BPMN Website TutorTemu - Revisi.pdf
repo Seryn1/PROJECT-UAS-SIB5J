@@ -1,0 +1,208 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1420 1040] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 11358 >>
+stream
+1 1 1 rg 1 1 1 RG .8 w 0 0 1420 1040 re f
+.12 .49 .49 rg .12 .49 .49 RG .8 w 36 1002 42 5 re f
+.10 .17 .24 rg BT /F2 31 Tf 36 967 Td (BPMN Website TutorTemu) Tj ET
+.10 .17 .24 rg BT /F1 14 Tf 36 941 Td (Pengajuan sesi belajar, persetujuan orang tua, dan penyelesaian sesi) Tj ET
+.10 .17 .24 rg BT /F2 12 Tf 1030 969 Td (SISTEM INFORMASI  /  UNIVERSITAS MULIA) Tj ET
+.96 .98 .99 rg .79 .86 .88 RG .8 w 36 60 337 858 re B
+.11 .27 .33 rg .11 .27 .33 RG .8 w 36 883 337 35 re f
+1 1 1 rg BT /F2 14 Tf 51 895 Td (Siswa) Tj ET
+.93 .97 .97 rg .79 .86 .88 RG .8 w 373 60 337 858 re B
+.11 .27 .33 rg .11 .27 .33 RG .8 w 373 883 337 35 re f
+1 1 1 rg BT /F2 14 Tf 388 895 Td (Sistem TutorTemu) Tj ET
+.96 .98 .99 rg .79 .86 .88 RG .8 w 710 60 337 858 re B
+.11 .27 .33 rg .11 .27 .33 RG .8 w 710 883 337 35 re f
+1 1 1 rg BT /F2 14 Tf 725 895 Td (Orang Tua) Tj ET
+.93 .97 .97 rg .79 .86 .88 RG .8 w 1047 60 337 858 re B
+.11 .27 .33 rg .11 .27 .33 RG .8 w 1047 883 337 35 re f
+1 1 1 rg BT /F2 14 Tf 1062 895 Td (Tutor) Tj ET
+1 1 1 rg .14 .35 .39 RG 1.2 w 214 863 m 214 868.523 209.523 873 204 873 c 198.477 873 194 868.523 194 863 c 194 857.477 198.477 853 204 853 c 209.523 853 214 857.477 214 863 c B
+.18 .31 .39 rg BT /F2 11 Tf 219 859 Td (Mulai) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 99.0 797 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 109.0 814.0 Td (Masuk sebagai siswa dan cari tutor) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 99.0 736 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 109.0 753.0 Td (Pilih jadwal dan ajukan sesi) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 436.0 736 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 446.0 760.0 Td (Validasi tutor, mata pelajaran,) Tj ET
+.10 .17 .24 rg BT /F1 12 Tf 446.0 746.0 Td (dan ketersediaan slot) Tj ET
+1 .97 .87 rg .55 .36 .12 RG 1.4 w 541 718 m 560 699 l 541 680 l 522 699 l h B
+.10 .17 .24 rg BT /F2 12 Tf 537 695 Td (X) Tj ET
+.18 .31 .39 rg BT /F2 11 Tf 566 695 Td (Slot valid?) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 436.0 626 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 446.0 643.0 Td (Periksa tautan orang tua) Tj ET
+1 .97 .87 rg .55 .36 .12 RG 1.4 w 541 610 m 560 591 l 541 572 l 522 591 l h B
+.10 .17 .24 rg BT /F2 12 Tf 537 587 Td (X) Tj ET
+.18 .31 .39 rg BT /F2 11 Tf 566 605 Td (Sudah tertaut?) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 99.0 570 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 109.0 587.0 Td (Buat kode undangan dari dashboard) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 773.0 619 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 783.0 643.0 Td (Masuk sebagai orang tua) Tj ET
+.10 .17 .24 rg BT /F1 12 Tf 783.0 629.0 Td (dan masukkan kode undangan) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 436.0 509 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 446.0 526.0 Td (Validasi dan simpan tautan) Tj ET
+1 .97 .87 rg .55 .36 .12 RG 1.4 w 541 497 m 560 478 l 541 459 l 522 478 l h B
+.10 .17 .24 rg BT /F2 12 Tf 537 474 Td (X) Tj ET
+.18 .31 .39 rg BT /F2 11 Tf 566 474 Td (Kode valid?) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 99.0 457 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 109.0 474.0 Td (Lihat pesan dan periksa kode) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 418.5 394 245 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 428.5 418.0 Td (Simpan PENDING / WAITING, tarif,) Tj ET
+.10 .17 .24 rg BT /F1 12 Tf 428.5 404.0 Td (dan notifikasi untuk orang tua) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 773.0 394 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 783.0 411.0 Td (Tinjau pengajuan siswa) Tj ET
+1 .97 .87 rg .55 .36 .12 RG 1.4 w 878 378 m 897 359 l 878 340 l 859 359 l h B
+.10 .17 .24 rg BT /F2 12 Tf 874 355 Td (X) Tj ET
+.18 .31 .39 rg BT /F2 11 Tf 902 365 Td (Keputusan wali) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 436.0 291 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 446.0 315.0 Td (Simpan APPROVED, booking) Tj ET
+.10 .17 .24 rg BT /F1 12 Tf 446.0 301.0 Td (tetap PENDING) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 1100.0 291 230 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 1110.0 315.0 Td (Tinjau booking yang disetujui) Tj ET
+.10 .17 .24 rg BT /F1 12 Tf 1110.0 301.0 Td (wali dan pilih tindakan) Tj ET
+1 .97 .87 rg .55 .36 .12 RG 1.4 w 1215 277 m 1234 258 l 1215 239 l 1196 258 l h B
+.10 .17 .24 rg BT /F2 12 Tf 1211 254 Td (X) Tj ET
+.18 .31 .39 rg BT /F2 11 Tf 1240 254 Td (Tindakan tutor) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 436.0 169 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 446.0 186.0 Td (Simpan ACCEPTED) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 1100.0 122 230 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 1110.0 146.0 Td (Koordinasikan sesi via WhatsApp) Tj ET
+.10 .17 .24 rg BT /F1 12 Tf 1110.0 132.0 Td (dan tandai selesai setelah slot) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 436.0 66 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 446.0 83.0 Td (Simpan COMPLETED) Tj ET
+1 1 1 rg .14 .35 .39 RG 3 w 720 87 m 720 92.523 715.523 97 710 97 c 704.477 97 700 92.523 700 87 c 700 81.477 704.477 77 710 77 c 715.523 77 720 81.477 720 87 c B
+.18 .31 .39 rg BT /F2 11 Tf 725 83 Td (Sesi selesai) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 436.0 229 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 446.0 246.0 Td (Simpan CANCELLED, lepas slot) Tj ET
+1 .97 .87 rg .55 .36 .12 RG 1.4 w 541 157 m 560 138 l 541 119 l 522 138 l h B
+.10 .17 .24 rg BT /F2 12 Tf 537 134 Td (X) Tj ET
+.18 .31 .39 rg BT /F2 11 Tf 566 151 Td (Perlu slot baru?) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 99.0 117 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 109.0 134.0 Td (Ajukan kembali dengan slot baru) Tj ET
+1 1 1 rg .14 .35 .39 RG 3 w 724 138 m 724 143.523 719.523 148 714 148 c 708.477 148 704 143.523 704 138 c 704 132.477 708.477 128 714 128 c 719.523 128 724 132.477 724 138 c B
+.18 .31 .39 rg BT /F2 11 Tf 729 134 Td (Booking dibatalkan) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 1110.0 169 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 1120.0 186.0 Td (Simpan REJECTED, lepas slot) Tj ET
+1 1 1 rg .14 .35 .39 RG 3 w 1339 107 m 1339 112.523 1334.523 117 1329 117 c 1323.477 117 1319 112.523 1319 107 c 1319 101.477 1323.477 97 1329 97 c 1334.523 97 1339 101.477 1339 107 c B
+.18 .31 .39 rg BT /F2 11 Tf 1344 103 Td (Ditolak) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 99.0 678 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 109.0 695.0 Td (Lihat pesan jadwal tidak tersedia) Tj ET
+1 1 1 rg .29 .46 .51 RG .8 w 99.0 292 210 42 re B
+.10 .17 .24 rg BT /F1 12 Tf 109.0 316.0 Td (Pantau status dan pilih batal) Tj ET
+.10 .17 .24 rg BT /F1 12 Tf 109.0 302.0 Td (jika booking masih PENDING) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 204 853 m 204 839 l S
+204 839 m 200.8 847.0 l 207.2 847.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 204 797 m 204 778 l S
+204 778 m 200.8 786.0 l 207.2 786.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 309 757 m 436 757 l S
+436 757 m 428.0 753.8 l 428.0 760.2 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 541 736 m 541 718 l S
+541 718 m 537.8 726.0 l 544.2 726.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 522 699 m 309 699 l S
+309 699 m 317.0 702.2 l 317.0 695.8 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 99 699 m 77 699 l 77 757 l 99 757 l S
+99 757 m 91.0 753.8 l 91.0 760.2 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 541 680 m 541 668 l S
+541 668 m 537.8 676.0 l 544.2 676.0 l h f
+.18 .31 .39 rg BT /F2 11 Tf 549 670 Td (Ya) Tj ET
+.18 .31 .39 rg BT /F2 11 Tf 389 707 Td (Tidak) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 541 626 m 541 610 l S
+541 610 m 537.8 618.0 l 544.2 618.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 522 591 m 309 591 l S
+309 591 m 317.0 594.2 l 317.0 587.8 l h f
+.18 .31 .39 rg BT /F2 11 Tf 393 599 Td (Belum) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 204 612 m 204 675 l 878 675 l 878 661 l S
+878 661 m 874.8 669.0 l 881.2 669.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 878 619 m 878 530 l 646 530 l S
+646 530 m 654.0 533.2 l 654.0 526.8 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 541 509 m 541 497 l S
+541 497 m 537.8 505.0 l 544.2 505.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 522 478 m 309 478 l S
+309 478 m 317.0 481.20000000000005 l 317.0 474.79999999999995 l h f
+.18 .31 .39 rg BT /F2 11 Tf 391 486 Td (Tidak) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 99 478 m 77 478 l 77 591 l 99 591 l S
+99 591 m 91.0 587.8 l 91.0 594.2 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 560 591 m 668 591 l 668 441 l 600 441 l 600 436 l S
+600 436 m 596.8 444.0 l 603.2 444.0 l h f
+.18 .31 .39 rg BT /F2 11 Tf 625 573 Td (Ya) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 541 459 m 541 451 l 57 451 l 57 770 l 99 770 l S
+99 770 m 91.0 766.8 l 91.0 773.2 l h f
+.18 .31 .39 rg BT /F2 11 Tf 454 459 Td (Ya, ajukan ulang) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 663.5 415 m 773 415 l S
+773 415 m 765.0 411.79999999999995 l 765.0 418.20000000000005 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 418.5 415 m 204 415 l 204 334 l S
+204 334 m 200.8 342.0 l 207.2 342.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 878 394 m 878 378 l S
+878 378 m 874.8 386.0 l 881.2 386.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 859 359 m 541 359 l 541 333 l S
+541 333 m 537.8 341.0 l 544.2 341.0 l h f
+.18 .31 .39 rg BT /F2 11 Tf 650 367 Td (Setujui) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 878 340 m 878 250 l 646 250 l S
+646 250 m 654.0 253.20000000000005 l 654.0 246.79999999999995 l h f
+.18 .31 .39 rg BT /F2 11 Tf 700 258 Td (Tolak / jadwalkan ulang) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 309 313 m 350 313 l 350 250 l 436 250 l S
+436 250 m 428.0 246.79999999999995 l 428.0 253.20000000000005 l h f
+.18 .31 .39 rg BT /F2 11 Tf 358 259 Td (Batal) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 646 312 m 1100 312 l S
+1100 312 m 1092.0 308.79999999999995 l 1092.0 315.20000000000005 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 1215 291 m 1215 277 l S
+1215 277 m 1211.8 285.0 l 1218.2 285.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 1196 258 m 1009 258 l 1009 190 l 646 190 l S
+646 190 m 654.0 193.20000000000005 l 654.0 186.79999999999995 l h f
+.18 .31 .39 rg BT /F2 11 Tf 920 198 Td (Terima) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 1215 239 m 1215 211 l S
+1215 211 m 1211.8 219.0 l 1218.2 219.0 l h f
+.18 .31 .39 rg BT /F2 11 Tf 1224 218 Td (Tolak) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 1320 190 m 1329 190 l 1329 117 l S
+1329 117 m 1325.8 125.0 l 1332.2 125.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 600 169 m 600 163 l 1080 163 l 1080 153 l 1100 153 l S
+1100 153 m 1092.0 149.79999999999995 l 1092.0 156.20000000000005 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 1100 143 m 1050 143 l 1050 108 l 541 108 l S
+541 108 m 549.0 111.20000000000005 l 549.0 104.79999999999995 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 646 87 m 700 87 l S
+700 87 m 692.0 83.79999999999995 l 692.0 90.20000000000005 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 541 229 m 541 220 l 411 220 l 411 164 l 541 164 l 541 157 l S
+541 157 m 537.8 165.0 l 544.2 165.0 l h f
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 522 138 m 309 138 l S
+309 138 m 317.0 141.20000000000005 l 317.0 134.79999999999995 l h f
+.18 .31 .39 rg BT /F2 11 Tf 401 146 Td (Ya) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 560 138 m 704 138 l S
+704 138 m 696.0 134.79999999999995 l 696.0 141.20000000000005 l h f
+.18 .31 .39 rg BT /F2 11 Tf 650 124 Td (Tidak) Tj ET
+.24 .34 .42 RG .24 .34 .42 rg 1.25 w 99 138 m 48 138 l 48 737 l 99 737 l S
+99 737 m 91.0 733.8 l 91.0 740.2 l h f
+.10 .17 .24 rg BT /F1 12 Tf 36 35 Td (Jadwal ulang juga tersedia bagi wali setelah booking ACCEPTED. Jika dipilih, sistem membatalkan booking lama dan siswa mengajukan slot baru.) Tj ET
+.10 .17 .24 rg BT /F1 12 Tf 36 15 Td (WhatsApp digunakan di luar sistem. Validasi dan perubahan status booking dilakukan oleh TutorTemu.) Tj ET
+.10 .17 .24 rg BT /F2 12 Tf 1340 15 Td (1 / 1) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000253 00000 n 
+0000000350 00000 n 
+0000000452 00000 n 
+trailer << /Size 7 /Root 1 0 R >>
+startxref
+11863
+%%EOF

@@ -1,0 +1,209 @@
+<?xml version='1.0' encoding='utf-8'?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:c="http://www.omg.org/spec/DD/20100524/DC" xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:i="http://www.omg.org/spec/DD/20100524/DI" id="Defs03" targetNamespace="urn:tutortemu:03">
+  <b:collaboration id="Collab">
+    <b:participant id="Pool" name="TutorTemu" processRef="Process03" />
+  </b:collaboration>
+  <b:process id="Process03" name="Penautan akun wali" isExecutable="false">
+    <b:laneSet id="Roles">
+      <b:lane id="Lane0" name="Siswa">
+        <b:flowNodeRef>Start</b:flowNodeRef>
+        <b:flowNodeRef>Ask</b:flowNodeRef>
+        <b:flowNodeRef>Send</b:flowNodeRef>
+        <b:flowNodeRef>Enter</b:flowNodeRef>
+        <b:flowNodeRef>End</b:flowNodeRef>
+      </b:lane>
+      <b:lane id="Lane1" name="Sistem">
+        <b:flowNodeRef>Issue</b:flowNodeRef>
+        <b:flowNodeRef>Share</b:flowNodeRef>
+        <b:flowNodeRef>Check</b:flowNodeRef>
+        <b:flowNodeRef>Valid</b:flowNodeRef>
+        <b:flowNodeRef>Save</b:flowNodeRef>
+      </b:lane>
+      <b:lane id="Lane2" name="Wali">
+        <b:flowNodeRef>Redeem</b:flowNodeRef>
+        <b:flowNodeRef>Submit</b:flowNodeRef>
+        <b:flowNodeRef>Fail</b:flowNodeRef>
+      </b:lane>
+    </b:laneSet>
+    <b:startEvent id="Start" name="Belum tertaut">
+      <b:outgoing>F14</b:outgoing>
+    </b:startEvent>
+    <b:userTask id="Ask" name="Minta kode undangan">
+      <b:incoming>F14</b:incoming>
+      <b:outgoing>F15</b:outgoing>
+    </b:userTask>
+    <b:serviceTask id="Issue" name="Terbitkan kode terbaru">
+      <b:incoming>F15</b:incoming>
+      <b:outgoing>F16</b:outgoing>
+    </b:serviceTask>
+    <b:serviceTask id="Share" name="Tampilkan kode">
+      <b:incoming>F16</b:incoming>
+      <b:outgoing>F17</b:outgoing>
+    </b:serviceTask>
+    <b:userTask id="Send" name="Salin kode">
+      <b:incoming>F17</b:incoming>
+      <b:outgoing>F18</b:outgoing>
+    </b:userTask>
+    <b:manualTask id="Enter" name="Bagikan kode terbaru">
+      <b:incoming>F18</b:incoming>
+      <b:outgoing>F19</b:outgoing>
+    </b:manualTask>
+    <b:userTask id="Redeem" name="Masukkan kode">
+      <b:incoming>F19</b:incoming>
+      <b:outgoing>F20</b:outgoing>
+    </b:userTask>
+    <b:userTask id="Submit" name="Kirim kode">
+      <b:incoming>F20</b:incoming>
+      <b:outgoing>F21</b:outgoing>
+    </b:userTask>
+    <b:serviceTask id="Check" name="Cek kode, masa berlaku dan tautan">
+      <b:incoming>F21</b:incoming>
+      <b:outgoing>F22</b:outgoing>
+    </b:serviceTask>
+    <b:exclusiveGateway id="Valid" name="">
+      <b:incoming>F22</b:incoming>
+      <b:outgoing>F23</b:outgoing>
+      <b:outgoing>F25</b:outgoing>
+    </b:exclusiveGateway>
+    <b:endEvent id="Fail" name="Tautan gagal">
+      <b:incoming>F25</b:incoming>
+    </b:endEvent>
+    <b:serviceTask id="Save" name="Tautkan akun dan hapus kode">
+      <b:incoming>F23</b:incoming>
+      <b:outgoing>F24</b:outgoing>
+    </b:serviceTask>
+    <b:endEvent id="End" name="Siap mengajukan">
+      <b:incoming>F24</b:incoming>
+    </b:endEvent>
+    <b:sequenceFlow id="F14" name="" sourceRef="Start" targetRef="Ask" />
+    <b:sequenceFlow id="F15" name="" sourceRef="Ask" targetRef="Issue" />
+    <b:sequenceFlow id="F16" name="" sourceRef="Issue" targetRef="Share" />
+    <b:sequenceFlow id="F17" name="" sourceRef="Share" targetRef="Send" />
+    <b:sequenceFlow id="F18" name="" sourceRef="Send" targetRef="Enter" />
+    <b:sequenceFlow id="F19" name="" sourceRef="Enter" targetRef="Redeem" />
+    <b:sequenceFlow id="F20" name="" sourceRef="Redeem" targetRef="Submit" />
+    <b:sequenceFlow id="F21" name="" sourceRef="Submit" targetRef="Check" />
+    <b:sequenceFlow id="F22" name="" sourceRef="Check" targetRef="Valid" />
+    <b:sequenceFlow id="F23" name="Valid" sourceRef="Valid" targetRef="Save" />
+    <b:sequenceFlow id="F24" name="" sourceRef="Save" targetRef="End" />
+    <b:sequenceFlow id="F25" name="Gagal" sourceRef="Valid" targetRef="Fail" />
+  </b:process>
+  <d:BPMNDiagram id="Diagram">
+    <d:BPMNPlane id="Plane" bpmnElement="Collab">
+      <d:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#ffffff">
+        <c:Bounds x="20" y="30" width="1324" height="450" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Lane0_di" bpmnElement="Lane0" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#f2f8fb">
+        <c:Bounds x="50" y="30" width="1294" height="150" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Lane1_di" bpmnElement="Lane1" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#ffffff">
+        <c:Bounds x="50" y="180" width="1294" height="150" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Lane2_di" bpmnElement="Lane2" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#f2f8fb">
+        <c:Bounds x="50" y="330" width="1294" height="150" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Start_di" bpmnElement="Start" bioc:stroke="#17455d" bioc:fill="#cff4e7">
+        <c:Bounds x="127.0" y="102.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="102.0" y="144.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNShape id="Ask_di" bpmnElement="Ask" bioc:stroke="#17455d" bioc:fill="#e4edff">
+        <c:Bounds x="255.0" y="81.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Issue_di" bpmnElement="Issue" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="255.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Share_di" bpmnElement="Share" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="427.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Send_di" bpmnElement="Send" bioc:stroke="#17455d" bioc:fill="#e4edff">
+        <c:Bounds x="427.0" y="81.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Enter_di" bpmnElement="Enter" bioc:stroke="#17455d" bioc:fill="#eee6ff">
+        <c:Bounds x="599.0" y="81.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Redeem_di" bpmnElement="Redeem" bioc:stroke="#17455d" bioc:fill="#e4edff">
+        <c:Bounds x="599.0" y="381.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Submit_di" bpmnElement="Submit" bioc:stroke="#17455d" bioc:fill="#e4edff">
+        <c:Bounds x="771.0" y="381.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Check_di" bpmnElement="Check" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="771.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Valid_di" bpmnElement="Valid" isMarkerVisible="true" bioc:stroke="#17455d" bioc:fill="#fff0c2">
+        <c:Bounds x="981.0" y="246.0" width="48" height="48" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Fail_di" bpmnElement="Fail" bioc:stroke="#17455d" bioc:fill="#e2ebf5">
+        <c:Bounds x="987.0" y="402.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="962.0" y="444.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNShape id="Save_di" bpmnElement="Save" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="1115.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="End_di" bpmnElement="End" bioc:stroke="#17455d" bioc:fill="#e2ebf5">
+        <c:Bounds x="1159.0" y="102.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="1201.0" y="120.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNEdge id="F14_di" bpmnElement="F14" bioc:stroke="#315569">
+        <i:waypoint x="163.0" y="120.0" />
+        <i:waypoint x="255.0" y="120.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F15_di" bpmnElement="F15" bioc:stroke="#315569">
+        <i:waypoint x="317.0" y="159.0" />
+        <i:waypoint x="317.0" y="231.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F16_di" bpmnElement="F16" bioc:stroke="#315569">
+        <i:waypoint x="379.0" y="270.0" />
+        <i:waypoint x="427.0" y="270.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F17_di" bpmnElement="F17" bioc:stroke="#315569">
+        <i:waypoint x="489.0" y="231.0" />
+        <i:waypoint x="489.0" y="159.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F18_di" bpmnElement="F18" bioc:stroke="#315569">
+        <i:waypoint x="551.0" y="120.0" />
+        <i:waypoint x="599.0" y="120.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F19_di" bpmnElement="F19" bioc:stroke="#315569">
+        <i:waypoint x="661.0" y="159.0" />
+        <i:waypoint x="661.0" y="381.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F20_di" bpmnElement="F20" bioc:stroke="#315569">
+        <i:waypoint x="723.0" y="420.0" />
+        <i:waypoint x="771.0" y="420.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F21_di" bpmnElement="F21" bioc:stroke="#315569">
+        <i:waypoint x="833.0" y="381.0" />
+        <i:waypoint x="833.0" y="309.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F22_di" bpmnElement="F22" bioc:stroke="#315569">
+        <i:waypoint x="895.0" y="270.0" />
+        <i:waypoint x="981.0" y="270.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F23_di" bpmnElement="F23" bioc:stroke="#315569">
+        <i:waypoint x="1029.0" y="270.0" />
+        <i:waypoint x="1115.0" y="270.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="1032.0" y="248.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F24_di" bpmnElement="F24" bioc:stroke="#315569">
+        <i:waypoint x="1177.0" y="231.0" />
+        <i:waypoint x="1177.0" y="138.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F25_di" bpmnElement="F25" bioc:stroke="#315569">
+        <i:waypoint x="1005.0" y="294.0" />
+        <i:waypoint x="1005.0" y="402.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="1008.0" y="340.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+    </d:BPMNPlane>
+  </d:BPMNDiagram>
+</b:definitions>

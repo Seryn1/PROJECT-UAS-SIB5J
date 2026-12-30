@@ -1,0 +1,247 @@
+<?xml version='1.0' encoding='utf-8'?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:c="http://www.omg.org/spec/DD/20100524/DC" xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:i="http://www.omg.org/spec/DD/20100524/DI" id="Defs04" targetNamespace="urn:tutortemu:04">
+  <b:collaboration id="Collab">
+    <b:participant id="Pool" name="TutorTemu" processRef="Process04" />
+  </b:collaboration>
+  <b:process id="Process04" name="Pencarian dan pengajuan sesi" isExecutable="false">
+    <b:laneSet id="Roles">
+      <b:lane id="Lane0" name="Siswa">
+        <b:flowNodeRef>Start</b:flowNodeRef>
+        <b:flowNodeRef>Search</b:flowNodeRef>
+        <b:flowNodeRef>Pick</b:flowNodeRef>
+      </b:lane>
+      <b:lane id="Lane1" name="Sistem">
+        <b:flowNodeRef>Check</b:flowNodeRef>
+        <b:flowNodeRef>Valid</b:flowNodeRef>
+        <b:flowNodeRef>Invalid</b:flowNodeRef>
+        <b:flowNodeRef>Link</b:flowNodeRef>
+        <b:flowNodeRef>Linked</b:flowNodeRef>
+        <b:flowNodeRef>Invite</b:flowNodeRef>
+        <b:flowNodeRef>Lock</b:flowNodeRef>
+        <b:flowNodeRef>Free</b:flowNodeRef>
+        <b:flowNodeRef>Busy</b:flowNodeRef>
+        <b:flowNodeRef>Save</b:flowNodeRef>
+        <b:flowNodeRef>End</b:flowNodeRef>
+      </b:lane>
+    </b:laneSet>
+    <b:startEvent id="Start" name="Siswa masuk">
+      <b:outgoing>F15</b:outgoing>
+    </b:startEvent>
+    <b:userTask id="Search" name="Cari tutor dan buka profil">
+      <b:incoming>F15</b:incoming>
+      <b:outgoing>F16</b:outgoing>
+    </b:userTask>
+    <b:userTask id="Pick" name="Pilih pelajaran dan slot">
+      <b:incoming>F16</b:incoming>
+      <b:outgoing>F17</b:outgoing>
+    </b:userTask>
+    <b:serviceTask id="Check" name="Cek tutor, profil, waktu dan pelajaran">
+      <b:incoming>F17</b:incoming>
+      <b:outgoing>F18</b:outgoing>
+    </b:serviceTask>
+    <b:exclusiveGateway id="Valid" name="">
+      <b:incoming>F18</b:incoming>
+      <b:outgoing>F19</b:outgoing>
+      <b:outgoing>F25</b:outgoing>
+    </b:exclusiveGateway>
+    <b:endEvent id="Invalid" name="Pilih ulang">
+      <b:incoming>F25</b:incoming>
+    </b:endEvent>
+    <b:serviceTask id="Link" name="Periksa tautan wali">
+      <b:incoming>F19</b:incoming>
+      <b:outgoing>F20</b:outgoing>
+    </b:serviceTask>
+    <b:exclusiveGateway id="Linked" name="">
+      <b:incoming>F20</b:incoming>
+      <b:outgoing>F21</b:outgoing>
+      <b:outgoing>F26</b:outgoing>
+    </b:exclusiveGateway>
+    <b:endEvent id="Invite" name="Tautkan di 03">
+      <b:incoming>F26</b:incoming>
+    </b:endEvent>
+    <b:serviceTask id="Lock" name="Cek pesanan aktif dalam transaksi">
+      <b:incoming>F21</b:incoming>
+      <b:outgoing>F22</b:outgoing>
+    </b:serviceTask>
+    <b:exclusiveGateway id="Free" name="">
+      <b:incoming>F22</b:incoming>
+      <b:outgoing>F23</b:outgoing>
+      <b:outgoing>F27</b:outgoing>
+    </b:exclusiveGateway>
+    <b:endEvent id="Busy" name="Slot terisi">
+      <b:incoming>F27</b:incoming>
+    </b:endEvent>
+    <b:serviceTask id="Save" name="Simpan pesanan, tarif dan notifikasi">
+      <b:incoming>F23</b:incoming>
+      <b:outgoing>F24</b:outgoing>
+      <b:dataOutputAssociation id="Write">
+        <b:targetRef>Bookings</b:targetRef>
+      </b:dataOutputAssociation>
+    </b:serviceTask>
+    <b:endEvent id="End" name="Lanjut ke 05">
+      <b:incoming>F24</b:incoming>
+    </b:endEvent>
+    <b:sequenceFlow id="F15" name="" sourceRef="Start" targetRef="Search" />
+    <b:sequenceFlow id="F16" name="" sourceRef="Search" targetRef="Pick" />
+    <b:sequenceFlow id="F17" name="" sourceRef="Pick" targetRef="Check" />
+    <b:sequenceFlow id="F18" name="" sourceRef="Check" targetRef="Valid" />
+    <b:sequenceFlow id="F19" name="Valid" sourceRef="Valid" targetRef="Link" />
+    <b:sequenceFlow id="F20" name="" sourceRef="Link" targetRef="Linked" />
+    <b:sequenceFlow id="F21" name="Ada" sourceRef="Linked" targetRef="Lock" />
+    <b:sequenceFlow id="F22" name="" sourceRef="Lock" targetRef="Free" />
+    <b:sequenceFlow id="F23" name="Bebas" sourceRef="Free" targetRef="Save" />
+    <b:sequenceFlow id="F24" name="" sourceRef="Save" targetRef="End" />
+    <b:sequenceFlow id="F25" name="Gagal" sourceRef="Valid" targetRef="Invalid" />
+    <b:sequenceFlow id="F26" name="Belum" sourceRef="Linked" targetRef="Invite" />
+    <b:sequenceFlow id="F27" name="Terisi" sourceRef="Free" targetRef="Busy" />
+    <b:dataStoreReference id="Bookings" name="Pemesanan" dataStoreRef="BookingDB" />
+  </b:process>
+  <b:dataStore id="BookingDB" name="Pemesanan" />
+  <d:BPMNDiagram id="Diagram">
+    <d:BPMNPlane id="Plane" bpmnElement="Collab">
+      <d:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#ffffff">
+        <c:Bounds x="20" y="30" width="1840" height="450" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Lane0_di" bpmnElement="Lane0" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#f2f8fb">
+        <c:Bounds x="50" y="30" width="1810" height="150" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Lane1_di" bpmnElement="Lane1" isHorizontal="true" bioc:stroke="#17455d" bioc:fill="#ffffff">
+        <c:Bounds x="50" y="180" width="1810" height="300" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Start_di" bpmnElement="Start" bioc:stroke="#17455d" bioc:fill="#cff4e7">
+        <c:Bounds x="127.0" y="102.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="102.0" y="144.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNShape id="Search_di" bpmnElement="Search" bioc:stroke="#17455d" bioc:fill="#e4edff">
+        <c:Bounds x="255.0" y="81.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Pick_di" bpmnElement="Pick" bioc:stroke="#17455d" bioc:fill="#e4edff">
+        <c:Bounds x="427.0" y="81.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Check_di" bpmnElement="Check" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="427.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Valid_di" bpmnElement="Valid" isMarkerVisible="true" bioc:stroke="#17455d" bioc:fill="#fff0c2">
+        <c:Bounds x="637.0" y="246.0" width="48" height="48" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Invalid_di" bpmnElement="Invalid" bioc:stroke="#17455d" bioc:fill="#e2ebf5">
+        <c:Bounds x="643.0" y="402.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="618.0" y="444.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNShape id="Link_di" bpmnElement="Link" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="771.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Linked_di" bpmnElement="Linked" isMarkerVisible="true" bioc:stroke="#17455d" bioc:fill="#fff0c2">
+        <c:Bounds x="981.0" y="246.0" width="48" height="48" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Invite_di" bpmnElement="Invite" bioc:stroke="#17455d" bioc:fill="#e2ebf5">
+        <c:Bounds x="987.0" y="402.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="962.0" y="444.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNShape id="Lock_di" bpmnElement="Lock" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="1115.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Free_di" bpmnElement="Free" isMarkerVisible="true" bioc:stroke="#17455d" bioc:fill="#fff0c2">
+        <c:Bounds x="1325.0" y="246.0" width="48" height="48" />
+      </d:BPMNShape>
+      <d:BPMNShape id="Busy_di" bpmnElement="Busy" bioc:stroke="#17455d" bioc:fill="#e2ebf5">
+        <c:Bounds x="1331.0" y="402.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="1306.0" y="444.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNShape id="Save_di" bpmnElement="Save" bioc:stroke="#17455d" bioc:fill="#d5f3ef">
+        <c:Bounds x="1459.0" y="231.0" width="124" height="78" />
+      </d:BPMNShape>
+      <d:BPMNShape id="End_di" bpmnElement="End" bioc:stroke="#17455d" bioc:fill="#e2ebf5">
+        <c:Bounds x="1675.0" y="252.0" width="36" height="36" />
+        <d:BPMNLabel>
+          <c:Bounds x="1650.0" y="294.0" width="86" height="32" />
+        </d:BPMNLabel>
+      </d:BPMNShape>
+      <d:BPMNEdge id="F15_di" bpmnElement="F15" bioc:stroke="#315569">
+        <i:waypoint x="163.0" y="120.0" />
+        <i:waypoint x="255.0" y="120.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F16_di" bpmnElement="F16" bioc:stroke="#315569">
+        <i:waypoint x="379.0" y="120.0" />
+        <i:waypoint x="427.0" y="120.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F17_di" bpmnElement="F17" bioc:stroke="#315569">
+        <i:waypoint x="489.0" y="159.0" />
+        <i:waypoint x="489.0" y="231.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F18_di" bpmnElement="F18" bioc:stroke="#315569">
+        <i:waypoint x="551.0" y="270.0" />
+        <i:waypoint x="637.0" y="270.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F19_di" bpmnElement="F19" bioc:stroke="#315569">
+        <i:waypoint x="685.0" y="270.0" />
+        <i:waypoint x="771.0" y="270.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="688.0" y="248.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F20_di" bpmnElement="F20" bioc:stroke="#315569">
+        <i:waypoint x="895.0" y="270.0" />
+        <i:waypoint x="981.0" y="270.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F21_di" bpmnElement="F21" bioc:stroke="#315569">
+        <i:waypoint x="1029.0" y="270.0" />
+        <i:waypoint x="1115.0" y="270.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="1032.0" y="248.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F22_di" bpmnElement="F22" bioc:stroke="#315569">
+        <i:waypoint x="1239.0" y="270.0" />
+        <i:waypoint x="1325.0" y="270.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F23_di" bpmnElement="F23" bioc:stroke="#315569">
+        <i:waypoint x="1373.0" y="270.0" />
+        <i:waypoint x="1459.0" y="270.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="1376.0" y="248.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F24_di" bpmnElement="F24" bioc:stroke="#315569">
+        <i:waypoint x="1583.0" y="270.0" />
+        <i:waypoint x="1675.0" y="270.0" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F25_di" bpmnElement="F25" bioc:stroke="#315569">
+        <i:waypoint x="661.0" y="294.0" />
+        <i:waypoint x="661.0" y="402.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="664.0" y="340.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F26_di" bpmnElement="F26" bioc:stroke="#315569">
+        <i:waypoint x="1005.0" y="294.0" />
+        <i:waypoint x="1005.0" y="402.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="1008.0" y="340.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="F27_di" bpmnElement="F27" bioc:stroke="#315569">
+        <i:waypoint x="1349.0" y="294.0" />
+        <i:waypoint x="1349.0" y="402.0" />
+        <d:BPMNLabel>
+          <c:Bounds x="1352.0" y="340.0" width="80" height="15" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNShape id="Bookings_di" bpmnElement="Bookings" bioc:stroke="#17455d" bioc:fill="#def5ef">
+        <c:Bounds x="1496" y="395" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNEdge id="Write_di" bpmnElement="Write">
+        <i:waypoint x="1521" y="309" />
+        <i:waypoint x="1521" y="395" />
+      </d:BPMNEdge>
+    </d:BPMNPlane>
+  </d:BPMNDiagram>
+</b:definitions>
